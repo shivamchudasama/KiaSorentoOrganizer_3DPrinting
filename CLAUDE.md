@@ -20,5 +20,4 @@ The bin's interior dimensions are **not published anywhere**. Design numbers mus
 
 ## Git
 
-- Branch `main`. Commits made so far: none.
 - Git LFS installed locally; `.gitattributes` routes `*.stl`, `*.3mf`, `*.pdf` to LFS. `*.png` is deliberately **not** routed (small doc images are cheaper as plain blobs). Add any new binary extension to `.gitattributes` **before** its first commit.
