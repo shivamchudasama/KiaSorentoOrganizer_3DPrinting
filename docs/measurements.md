@@ -29,6 +29,7 @@ Because the cabin is shared with the global MQ4 facelift, aftermarket parts list
 | 3-pc set, 2021–2026 Sorento (Amazon) | Armrest tray + console organizer + cupholder insert | 13" × 3.5" × 11" (≈ 330 × 89 × 280 mm) | Packaging size. Upper bound only. |
 | CDEFG MQ4 armrest tray (Amazon.ae) | Armrest insert tray | Package 30.48 × 17.78 × 2.54 cm | Tray footprint is under ≈ 305 × 178 mm. Tray depth is ≈ 25 mm or less. |
 | Armrest **lid covers** for MQ4 (Amazon) | Outside of the padded lid | 32–35 cm × 17–22 cm (e.g. 33 × 21 cm) | The bin opening must be smaller than the lid. |
+| Aftermarket MQ4 armrest tray listing (photos saved as `Sorento_Arm_Rest_*.jpg`; URL not recorded) | One-piece drop-in tray, flange on the rim | 11.34" × 8.31" × 2.8" (≈ 288 × 211 × 71 mm) | **The outer size all three designs use** (`flange_length`, `flange_width`). Probably the tray itself, not its packaging, but unverified. |
 
 **Working envelope until measured** (estimate, derived from the rows above):
 
@@ -38,7 +39,9 @@ Because the cabin is shared with the global MQ4 facelift, aftermarket parts list
 
 Do **not** print to these numbers.
 
-## 4. Measure-in-car checklist (needed before CAD)
+**Conflict with the designs.** All three designs use a 211 mm wide flange (from the tray listing above). With the default 7.5 mm `flange_overhang`, the tub top is 273 × 196 mm. That tub is wider than the 160–180 mm opening the CDEFG tray suggests. The flange is also about as wide as a typical lid cover (≈ 210 mm), so it may not fit under the closed lid. Check the width first: print a `fit_test_ring`, then measure items 2 and 8 below.
+
+## 4. Measure-in-car checklist (needed before printing a final part)
 
 Use calipers or a steel rule. Record in mm, with the car on level ground.
 
@@ -55,6 +58,22 @@ Use calipers or a steel rule. Record in mm, with the car on level ground.
 
 A cheap shortcut is a cardboard mock-up of the opening, trimmed until it drops in. Then trace it, scan it, and scale it.
 
+## 5. Measured (fill in from the car)
+
+Numbers refer to the checklist above. Parameters are the `model.param` names in the design scripts (c1 = `concept_1_drop_in_tray`, c2 = `concept_2_cantilever`, c3 = `concept_3_bento`). Once this table is filled in, section 3's estimates can go.
+
+| # | Measurement | Value (mm) | Sets |
+|---|---|---|---|
+| 1 | Opening length at rim / 20 mm below | | Tub top length = `flange_length` − 2 × `flange_overhang` must pass through it (default 273) |
+| 2 | Opening width, front / rear | | Tub top width = `flange_width` − 2 × `flange_overhang` (default 196) |
+| 3 | Depth to felt floor, front / centre / rear | | c1 `total_height` (71), c2 `lower_tray_height` + `upper_tray_height` (48 + 24), c3 `tray_depth` (65) |
+| 4 | Floor length × width | | `draft_angle` (c1 4.5°, c2 4.0°, c3 3.5°), together with items 1–3 |
+| 5 | Side ledges: height below rim, width, length | | Not modelled yet; decides whether an organizer can rest on the factory-tray ledges |
+| 6 | Factory tray L × W × H, wall, tabs | | Reference only |
+| 7 | Corner radius at rim / floor | | c1 `outer_corner_radius` (14), c2/c3 `corner_radius` (14 / 13) |
+| 8 | Lid clearance above rim; hinge/latch intrusion, hinge end | | `flange_thickness` (c1 3.0) and whether the flange fits under the lid at all |
+| 9 | Obstructions (USB, drain holes, latch catch, felt) | | Notches and cut-outs, not modelled yet |
+
 ## Sources
 
 - [Autocar India — Kia Sorento launched at Rs 27.99 lakh](https://www.autocarindia.com/car-news/kia-sorento-launched-at-rs-2799-lakh-440657)
@@ -66,4 +85,5 @@ A cheap shortcut is a cardboard mock-up of the opening, trimmed until it drops i
 - [3-pc organizer set (Amazon)](https://www.amazon.com/Center-Console-Organizer-2021-2026-Sorento/dp/B0GWMMXF7M)
 - [CDEFG MQ4 armrest tray (Amazon.ae)](https://www.amazon.ae/CDEFG-Sorento-Console-Organizer-Accessories/dp/B0D22F158W)
 - [Armrest cover sizes for MQ4 (Amazon UK)](https://www.amazon.co.uk/console-Sorento-2021-2024-Multifunctional-Console/dp/B0FS61FQ67)
+- Aftermarket MQ4 armrest tray listing, 11.34" × 8.31" × 2.8": the source of the designs' 288 × 211 mm. The URL was not recorded; the listing photos are `Sorento_Arm_Rest_1.jpg` and `Sorento_Arm_Rest_2.jpg` in the repo root.
 - 3D-model search: [yeggi "kia sorento console"](https://www.yeggi.com/q/kia+sorento+console/) and MakerWorld. Neither has an MQ4 armrest organizer; the only Sorento console models are for 2010–2014 generations.
