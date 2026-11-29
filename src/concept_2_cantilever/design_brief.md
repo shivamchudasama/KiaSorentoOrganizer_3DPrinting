@@ -1,4 +1,4 @@
-Use the `cad` (text-to-cad / build123d) skill to design a custom, 3D-printable **Cantilever Swing-Out Tiered Center Console Organizer** for a 2026 Indian (RHD) Kia Sorento (MQ4), based on the attached technical blueprint (`Concept_Design_2.png`).
+Use the `cad` (text-to-cad / build123d) skill to design a custom, 3D-printable **Cantilever Swing-Out Tiered Center Console Organizer** for a 2026 Indian (RHD) Kia Sorento (MQ4), based on the attached technical blueprint (`docs/references/Concept_Design_2.png`).
 
 Note on scaling: Ignore the inconsistent illustrative numbers (`580`, `450`, `250`, etc.) printed on the reference drawing—normalize the entire assembly to the real Kia Sorento MQ4 armrest envelope (`288.0 mm × 211.0 mm` outer lip) while faithfully implementing every mechanical feature, hinge section, and compartment layout shown in the blueprint.
 

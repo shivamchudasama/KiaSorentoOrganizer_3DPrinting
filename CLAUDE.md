@@ -25,8 +25,8 @@ One folder per design under `src/`, numbered `concept_<n>_<name>` as successive 
 - `src/concept_3_bento/sorento_bento_caddy_organizer.py` — concept 3, bento caddy after `Concept_Design_3.png`: an outer drop-in frame (288 × 211 × 65 mm, two bays split by a 5 mm saddle) holding two removable sub-caddies that hang on a 45° lip seat, each with a fold-flat handle on inward pins (or a fixed arch, `folding_handle = 0`). Models: `fit_test_ring`, `outer_dropin_frame`, `sub_caddy_left`, `sub_caddy_right` (ABS/PETG), `folding_handle`, `tpu_liners` (TPU), `bento_assembly` (poses `folded`, `upright`), `bento_exploded_view`.
 - `exports/<design>/` — STEP/STL/3MF of the printed parts, and GLB of the assemblies for viewing (`sorento_organizer_assembly`, `cantilever_assembly_closed|open`, `bento_assembly`, `bento_exploded_view`), written by `cad model export`; regenerable from the script.
 - `docs/measurements.md` — research notes: car identity, bin layout (factory upper tray on side ledges), unverified size bounds from aftermarket listings (including the 288 × 211 mm tray listing and how it conflicts with them), the measure-in-car checklist, and a "Measured" table mapping each checklist item to the `model.param` it sets.
-- `Concept_Design_*.png` (repo root) — blueprints for concepts 2 and 3, numbered to match their concept (there is no `Concept_Design_1.png`); their printed numbers are illustrative, not dimensions.
-- `Sorento_Arm_Rest_*.jpg` (repo root) — aftermarket listing photos concept 1 (drop-in tray) is modelled after.
+- `docs/references/Concept_Design_*.png` — blueprints for concepts 2 and 3, numbered to match their concept (there is no `Concept_Design_1.png`); their printed numbers are illustrative, not dimensions.
+- `docs/references/Sorento_Arm_Rest_*.jpg` — aftermarket listing photos concept 1 (drop-in tray) is modelled after.
 - `tmp/` — git-ignored scratch: check scripts and snapshots.
 
 ## Git

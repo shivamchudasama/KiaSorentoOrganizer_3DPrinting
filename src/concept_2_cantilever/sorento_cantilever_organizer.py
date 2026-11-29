@@ -1,9 +1,9 @@
 """Cantilever swing-out tiered centre-console organizer, Kia Sorento 2026 India spec (MQ4, RHD).
 
-Concept 2 (`Concept_Design_2.png`, brief in `design_brief.md`): a drafted lower tub that hangs
-from a resting flange, and an upper tray above it that swings 45 deg about one corner on an
-M5 pivot (heat-set insert in a boss of the lower tub, flanged printed bushing in the upper
-tray's corner lug).
+Concept 2 (`docs/references/Concept_Design_2.png`, brief in `design_brief.md`): a drafted
+lower tub that hangs from a resting flange, and an upper tray above it that swings 45 deg
+about one corner on an M5 pivot (heat-set insert in a boss of the lower tub, flanged printed
+bushing in the upper tray's corner lug).
 
 Frame (mm, +Z up, lower tub floor on Z = 0):
   -X  front of the car (latch notch)        +X  rear of the car

@@ -1,10 +1,10 @@
 """Removable dual-handle bento caddy organizer, Kia Sorento 2026 India spec (MQ4, RHD).
 
-Concept 3 (`Concept_Design_3.png`): an outer frame hangs from its flange in the armrest bin
-and holds two drafted bays side by side along the car. A removable bento sub-caddy drops
-into each bay and rests on a 45 deg lip seat, its lip flush with the frame rim. Each caddy
-carries a snap-in U-handle on a central spine; the handle folds flat below the rim so the
-lid closes, or stands upright to lift the caddy out.
+Concept 3 (`docs/references/Concept_Design_3.png`): an outer frame hangs from its flange in
+the armrest bin and holds two drafted bays side by side along the car. A removable bento
+sub-caddy drops into each bay and rests on a 45 deg lip seat, its lip flush with the frame
+rim. Each caddy carries a snap-in U-handle on a central spine; the handle folds flat below
+the rim so the lid closes, or stands upright to lift the caddy out.
 
 Frame (mm, +Z up; each printed part modelled as it prints, lowest floor on Z = 0):
   -X  front of the car (latch notch)        +X  rear of the car

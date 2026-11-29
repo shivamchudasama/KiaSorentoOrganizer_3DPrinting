@@ -1,5 +1,5 @@
-"""Concept 1 (after `Sorento_Arm_Rest_*.jpg`): centre-armrest organizer tray for the
-Kia Sorento 2026, India spec (MQ4 facelift, RHD).
+"""Concept 1 (after `docs/references/Sorento_Arm_Rest_*.jpg`): centre-armrest organizer
+tray for the Kia Sorento 2026, India spec (MQ4 facelift, RHD).
 
 Frame (mm, +Z up, tray floor on Z = 0, printed as modelled):
   -X  front of the car (dashboard end, latch notch)     +X  rear of the car
