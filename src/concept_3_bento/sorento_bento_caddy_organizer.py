@@ -1,48 +1,65 @@
 """Removable dual-handle bento caddy organizer, Kia Sorento 2026 India spec (MQ4, RHD).
 
-Concept 3 (`docs/references/Concept_Design_3.png`): an outer frame hangs from its flange in
-the armrest bin and holds two drafted bays side by side along the car. A removable bento
-sub-caddy drops into each bay and rests on a 45 deg lip seat, its lip flush with the frame
-rim. Each caddy carries a snap-in U-handle on a central spine; the handle folds flat below
-the rim so the lid closes, or stands upright to lift the caddy out.
+Concept 3 (`docs/references/Concept_Design_3.png`): an outer frame hangs in the armrest bin
+and holds two drafted bays one behind the other along the car. A removable bento sub-caddy
+drops into each bay and rests on a 45 deg lip seat, its lip flush with the frame rim. Each
+caddy carries a snap-in U-handle on a central spine; the handle folds flat below the rim so
+the lid closes, or stands upright to lift the caddy out.
+
+Sized to the scanned bin (`src/reference_bin_cavity/`, `docs/measurements.md` section 5). The
+frame's walls lean like the bin's (front 5 deg, rear 17 deg, sides 2 deg) and it is fitted
+`fit_clearance` inside the scanned cavity from its floor up to the throat; above the throat a
+collar flares out at 45 deg until it meets the rounded rim edge, and the frame rests on that
+flare (expect it to settle ~2-3 mm below its modelled height). Its top is `top_above_rim`
+from the side-wall tops, so nothing stands on the unmeasured deck or under the lid. Each
+caddy's outer walls lean like the frame's; the walls facing the saddle lean `caddy_draft`.
 
 Frame (mm, +Z up; each printed part modelled as it prints, lowest floor on Z = 0):
-  -X  front of the car (latch notch)        +X  rear of the car
+  -X  front of the car (latch notch)        +X  rear of the car (lid hinge)
   +Y  the car's right = driver's side in an RHD car
-`mirror_for_rhd` = 0 mirrors every part across the car's centre line for LHD.
+  Frame: X = Y = 0 on the bin's throat centre, as in the cavity model; its underside is
+  Z_BASE above the bin's felt floor. Each caddy: X = Y = 0 on the centre of its rim outline.
+`mirror_for_rhd` = 0 mirrors every part across the car's centre line for LHD (fitted to the
+same bin).
 
 Fits (CADDY_CLEARANCE = c): every caddy surface has a frame surface c away from it. Walls
-and floor are c apart, and the frame's lip seat lies along the caddy's 45 deg lip underside.
-So a caddy rests on its lip with its floor c clear of the frame floor and its lip top
-flush with the rim.
+and floor are c apart, and the frame's lip seat lies along the caddy's lip underside. So a
+caddy rests on its lip with its floor c clear of the frame floor and its lip top flush with
+the rim.
 
 Z stack in the assemblies:
   0 ......... 2.5   frame floor
   3.0 ....... 65.0  caddy (floor down; lip top flush with the frame rim)
   55.4              handle pivot axis; a folded handle spans 54 - 62, 3 below the rim
 
-The outer numbers come from an aftermarket MQ4 tray listing, not from the car: print
-`fit_test_ring` first and tune the params.
-
+The scan is good to about +-2 mm: print `fit_test_ring` (collar and throat band) first.
 Process: FDM. Frame, caddies and handles in PETG/ABS, liners in TPU 95A, each printed as modelled.
-Check: cad model dfm "$ID" --process printing --technology fdm
+Check: cad model dfm "$ID" --process printing --technology fdm --build-volume 256x256x256
 """
 
 import math
+import sys
+from pathlib import Path
 
 import build123d as bd
 from cad import model
 from cad.build123d import mechanism_state
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reference_bin_cavity"))
+import bin_geometry as bg  # noqa: E402
+
 # ---------------------------------------------------------------- parameters
-FLANGE_LENGTH = model.param("flange_length", 288.0, min=200, max=340, unit="mm")
-FLANGE_WIDTH = model.param("flange_width", 211.0, min=150, max=260, unit="mm")
 TRAY_DEPTH = model.param("tray_depth", 65.0, min=45, max=110, unit="mm")
-FLANGE_OVERHANG = model.param("flange_overhang", 7.5, min=3, max=15, unit="mm")
+TOP_ABOVE_RIM = model.param("top_above_rim", -1.0, min=-20, max=5, unit="mm")
+FIT_CLEARANCE = model.param("fit_clearance", 1.5, min=0.5, max=4, unit="mm")
+BED_SIZE = model.param("bed_size", 256.0, min=200, max=400, unit="mm")   # the collar is capped 1 mm under it
+FRONT_DRAFT = model.param("front_draft", 5.0, min=0, max=10, unit="deg")
+REAR_DRAFT = model.param("rear_draft", 17.0, min=0, max=25, unit="deg")
+SIDE_DRAFT = model.param("side_draft", 2.0, min=0, max=6, unit="deg")
 WALL_THICKNESS = model.param("wall_thickness", 2.5, min=1.6, max=4, unit="mm")
 FLOOR_THICKNESS = model.param("floor_thickness", 2.5, min=1.6, max=5, unit="mm")
 CADDY_CLEARANCE = model.param("caddy_clearance", 0.5, min=0.2, max=1.5, unit="mm")
-DRAFT_ANGLE_DEG = model.param("draft_angle", 3.5, min=0, max=8, unit="deg")
+CADDY_DRAFT_DEG = model.param("caddy_draft", 3.5, min=0, max=8, unit="deg")   # the walls facing the saddle
 CORNER_RADIUS = model.param("corner_radius", 13.0, min=8, max=25, unit="mm")
 SADDLE_THICKNESS = model.param("saddle_thickness", 5.0, min=4.5, max=12, unit="mm")
 FOLDING_HANDLE = model.param("folding_handle", 1, min=0, max=1)    # 1 = snap-in folding U-handle, 0 = fixed arch
@@ -50,12 +67,11 @@ HANDLE_OPEN_ANGLE_DEG = model.param("handle_open_angle", 90.0, min=0, max=90, un
 MIRROR_FOR_RHD = model.param("mirror_for_rhd", 1, min=0, max=1)    # 1 = RHD, 0 = LHD
 MAT_THICKNESS = model.param("mat_thickness", 1.6, min=1.0, max=3.0, unit="mm")
 MAT_CLEARANCE = model.param("mat_clearance", 0.4, min=0.2, max=1.5, unit="mm")
-FIT_RING_HEIGHT = model.param("fit_ring_height", 4.0, min=2, max=20, unit="mm")
+FIT_RING_HEIGHT = model.param("fit_ring_height", 22.0, min=2, max=40, unit="mm")
 
 # Features (fixed by the brief; edit here if needed)
-FLANGE_THICKNESS = 3.0
 RIM_FILLET = 1.0
-LIP_WIDTH, LIP_THICKNESS = 2.5, 1.8         # caddy resting lip; its underside is a 45 deg chamfer
+LIP_WIDTH, LIP_THICKNESS = 2.5, 1.8         # caddy resting lip; its underside a chamfer of 45 deg or steeper
 LATCH_NOTCH = (36.0, 10.0, 3.5)             # width, depth, bottom corner radius (frame front)
 LATCH_REACH = 6.0                           # notch reaches this far inside the frame wall
 THUMB_NOTCH = (28.0, 6.0)                   # chord, depth: caddy rim, -Y end
@@ -64,10 +80,10 @@ CABLE_HOLE = (22.0, 10.0)                   # oval in the end pocket floor
 CABLE_XY = (-33.0, 64.0)                    # caddy frame: wire channel x, cable hole centre
 FRAME_CABLE_SLOT = (30.0, 16.0)             # frame floor, under each caddy's cable hole
 LIGHTEN_SLOT = (80.0, 30.0)                 # frame floor ovals, two per bay
-LIGHTEN_XY = (30.0, -25.0)                  # +-x from the bay centre, y
+LIGHTEN_XY = (28.0, -25.0)                  # +-x from the caddy floor's centre, y from the caddy centre
 INTERNAL_FILLET = 2.5                       # caddy floor-to-wall and divider corners
 SPINE_SLOT = 9.0                            # slot between the spine's two walls
-END_POCKET = {"left": 55.0, "right": 48.0}  # end pocket length, at mid depth
+END_POCKET = {"left": 55.0, "right": 45.0}  # end pocket length, at mid depth
 
 # Folding handle (Part D): drawn about its pivot axis (the Y axis), upright along +X
 HANDLE_WIDTH = 72.0                         # outside the legs
@@ -94,26 +110,51 @@ HANDLE_COLOR = "#4B5563"
 MAT_COLOR = "#141414"
 
 BIG = 400.0
+SIDES = ("left", "right")                   # left = front bay (-X), right = rear bay (+X)
 
 # ---------------------------------------------------------------- derived numbers
 RHD = bool(MIRROR_FOR_RHD)
 FOLDING = bool(FOLDING_HANDLE)
-TAN = math.tan(math.radians(DRAFT_ANGLE_DEG))
 Z_TOP = TRAY_DEPTH                                  # frame rim = caddy lip top
-Z_FLANGE = Z_TOP - FLANGE_THICKNESS
-TUB_L = FLANGE_LENGTH - 2 * FLANGE_OVERHANG         # 273: frame tub outside, at the rim
-TUB_W = FLANGE_WIDTH - 2 * FLANGE_OVERHANG          # 196
-BAY_L = (TUB_L - 2 * WALL_THICKNESS - SADDLE_THICKNESS) / 2     # 131.5 at the rim
-BAY_W = TUB_W - 2 * WALL_THICKNESS                  # 191
-BAY_X = (SADDLE_THICKNESS + BAY_L) / 2              # bay centres at -+BAY_X
-BAY_R = CORNER_RADIUS - WALL_THICKNESS              # 10.5
+Z_BASE = bg.RIM_Z + TOP_ABOVE_RIM - TRAY_DEPTH      # bin height of the frame's underside
+Z_CHAMFER = bg.THROAT_Z - Z_BASE                    # frame tub top at the throat; the collar above
+assert Z_BASE >= 1.0, "tray_depth reaches the bin floor"
+assert 0 < Z_CHAMFER < Z_TOP - 2, "the frame's top must be above the throat"
+T_FRONT, T_REAR, T_SIDE, T_CADDY = (math.tan(math.radians(a)) for a in
+                                    (FRONT_DRAFT, REAR_DRAFT, SIDE_DRAFT, CADDY_DRAFT_DEG))
+TANS = (T_FRONT, T_REAR, T_SIDE, T_SIDE)
+# Built in the RHD layout; for LHD against the mirrored bin, so that `handed` (which mirrors
+# the finished parts) lands them in the real bin.
+BIN_MIRROR = not RHD
+TUB = bg.DraftedBox(*bg.fit_box(Z_BASE, bg.THROAT_Z, TANS, FIT_CLEARANCE, mirror=BIN_MIRROR),
+                    z_ref=Z_CHAMFER, tans=TANS, radius=CORNER_RADIUS)
 
 CC = CADDY_CLEARANCE
-CADDY_L, CADDY_W, CADDY_R = BAY_L - 2 * CC, BAY_W - 2 * CC, BAY_R - CC   # 130.5 x 190, R10
 Z_SEAT = FLOOR_THICKNESS + CC                       # caddy underside in the frame
 HC = Z_TOP - Z_SEAT                                 # caddy height, 62
 LIP_Z = HC - LIP_THICKNESS                          # lip's outer edge, bottom
-Z_CHAMF = (LIP_Z - LIP_WIDTH - HC * TAN) / (1 - TAN)    # where the 45 deg lip underside meets the wall
+Z_MID_FRAME = (FLOOR_THICKNESS + Z_TOP) / 2
+
+# Bays at the rim: the frame's inside split by the saddle, placed so that the two bays are
+# equally long half-way down (the rear wall leans 17 deg, the front 5 deg).
+_XF, _XR, _YL, _YR = TUB.bounds(Z_TOP, WALL_THICKNESS)
+_XFM, _XRM, _, _ = TUB.bounds(Z_MID_FRAME, WALL_THICKNESS)
+X_SADDLE = (_XFM + _XRM) / 2                       # saddle centre plane
+S2 = SADDLE_THICKNESS / 2                           # (at the rim; it thickens downward)
+CADDY_R = CORNER_RADIUS - WALL_THICKNESS - CC       # caddy corner radius at the rim
+_BAYS_TOP = {"left": (_XF, X_SADDLE - S2), "right": (X_SADDLE + S2, _XR)}
+CADDY_TANS = {"left": (T_FRONT, T_CADDY, T_SIDE, T_SIDE), "right": (T_CADDY, T_REAR, T_SIDE, T_SIDE)}
+CADDY_XY = {}                                       # caddy origin (rim outline centre) in the frame
+CADDY = {}                                          # each caddy's outside, in its own frame
+for _side in SIDES:
+    _x0, _x1 = _BAYS_TOP[_side][0] + CC, _BAYS_TOP[_side][1] - CC
+    _y0, _y1 = _YL + CC, _YR - CC
+    CADDY_XY[_side] = ((_x0 + _x1) / 2, (_y0 + _y1) / 2)
+    _h, _w = (_x1 - _x0) / 2, (_y1 - _y0) / 2
+    CADDY[_side] = bg.DraftedBox(-_h, _h, -_w, _w, z_ref=HC, tans=CADDY_TANS[_side], radius=CADDY_R)
+# where the lip underside meets the wall: just over 45 deg on the most-drafted wall (its
+# corners included), steeper elsewhere
+Z_CHAMF = HC - 1.03 * (LIP_THICKNESS + LIP_WIDTH) / (1 - max(max(t) for t in CADDY_TANS.values()))
 assert SADDLE_THICKNESS - 2 * LIP_WIDTH + 2 * CC > 0.5, "the two caddies' lips would meet over the saddle"
 
 # handle and spine (caddy frame)
@@ -132,20 +173,30 @@ Z_DIV = Z_PIVOT - TIP_SWEEP - 1.0                   # spine and divider tops
 SPINE_HALF = SPINE_SLOT / 2 + WALL_THICKNESS        # 7: a 14 mm spine
 assert POST_TOP < HC - 1.0, "trunnion posts stand above the rim"
 assert FOLDED_BELOW_RIM > 0
+assert all(CADDY[s].bounds(Z_PIVOT, WALL_THICKNESS)[1] > HANDLE_HEIGHT + 2 for s in SIDES), \
+    "a folded handle does not fit inside the caddy"
 
 
-def caddy_inner_half(z):
-    """Half length and half width of the caddy's cavity at height z (caddy frame)."""
-    d = (z - HC) * TAN - WALL_THICKNESS
-    return CADDY_L / 2 + d, CADDY_W / 2 + d
+def caddy_inner(side, z):
+    """(x_front, x_rear, y_left, y_right) of a caddy's cavity at height z (caddy frame)."""
+    return CADDY[side].bounds(z, WALL_THICKNESS)
 
 
 Z_MID = (FLOOR_THICKNESS + Z_DIV) / 2
 
 
-def divider_y(pocket_length):
+def divider_y(side, pocket_length):
     """Centre of the cross divider that leaves an end pocket this long (at mid depth) at +Y."""
-    return caddy_inner_half(Z_MID)[1] - pocket_length - WALL_THICKNESS / 2
+    return caddy_inner(side, Z_MID)[3] - pocket_length - WALL_THICKNESS / 2
+
+
+# the right caddy's spine stops at its end pocket: it must still carry the handle's rest pads
+assert divider_y("right", END_POCKET["right"]) + WALL_THICKNESS / 2 >= HANDLE_WIDTH / 2,     "right end pocket too long: the folded handle's rest pads overhang it"
+
+
+def handed_y(y):
+    """A frame y of the RHD layout, where it lands in the finished (handed) part."""
+    return y if RHD else -y
 
 
 # ---------------------------------------------------------------- helpers
@@ -211,66 +262,84 @@ def fillet_top(shape, z, radius):
 
 
 # ---------------------------------------------------------------- caddy envelope (shared by the fit)
-def tub(z, grow=0.0):
-    d = (z - HC) * TAN + grow
-    return rrect(CADDY_L + 2 * d, CADDY_W + 2 * d, CADDY_R + d, z)
+def tub(side, z, grow=0.0):
+    return CADDY[side].section(z, -grow)
 
 
-def lip(z, grow=0.0):
-    d = LIP_WIDTH + grow
-    return rrect(CADDY_L + 2 * d, CADDY_W + 2 * d, CADDY_R + d, z)
+def lip(side, z, grow=0.0):
+    """The lip outline (the rim outline grown by the lip width), at height z."""
+    return CADDY[side].section(HC, -(LIP_WIDTH + grow), at=z)
 
 
-def caddy_envelope(grow=0.0, top=None):
-    """A caddy's outside: drafted tub, 45 deg lip underside, lip; caddy frame.
+def caddy_envelope(side, grow=0.0, top=None):
+    """A caddy's outside: drafted tub, lip underside, lip; caddy frame.
 
     With grow = CADDY_CLEARANCE it is the air of a frame bay: every wall moved out by the
-    clearance and the lip seat moved up by it too, which slides the 45 deg seat along the
-    caddy's lip underside, so the caddy rests there with its floor the clearance up.
+    clearance and the lip seat moved up by it too, which slides the seat along the caddy's
+    lip underside, so the caddy rests there with its floor the clearance up.
     """
     top = HC if top is None else top
     lift = grow
-    return bd.loft([tub(-lift, grow), tub(Z_CHAMF + lift, grow), lip(LIP_Z + lift, grow),
-                    lip(top, grow)], ruled=True)
+    return bd.loft([tub(side, -lift, grow), tub(side, Z_CHAMF + lift, grow), lip(side, LIP_Z + lift, grow),
+                    lip(side, top, grow)], ruled=True)
 
 
 # ---------------------------------------------------------------- outer frame (Part A)
+def bin_clip():
+    """The scanned bin less the clearance, in the frame's frame: the collar is cut to it."""
+    return bd.Pos(0, 0, -Z_BASE) * bg.cavity_loft(bg.THROAT_Z - 1, bg.RIM_Z, grow=-(FIT_CLEARANCE - 0.02),
+                                                  extend=20, mirror=BIN_MIRROR)
+
+
 def frame_outer():
-    """Drafted tub, 45 deg flange underside, flange."""
-    def tub_out(z):
-        d = (z - Z_TOP) * TAN
-        return rrect(TUB_L + 2 * d, TUB_W + 2 * d, CORNER_RADIUS + d, z)
-    z_c = (Z_FLANGE - FLANGE_OVERHANG - Z_TOP * TAN) / (1 - TAN)
-    flange = rrect(FLANGE_LENGTH, FLANGE_WIDTH, CORNER_RADIUS + FLANGE_OVERHANG, Z_FLANGE)
-    return bd.loft([tub_out(0.0), tub_out(z_c), flange, bd.Pos(0, 0, FLANGE_THICKNESS) * flange],
-                   ruled=True)
+    """The drafted tub up to the throat, then the collar: a 45 deg flare cut to the rim edge."""
+    collar = TUB.flare(Z_CHAMFER, Z_TOP) & bin_clip()
+    return one_solid(TUB.loft(0.0, Z_CHAMFER) + collar, "frame outer")
 
 
 def bay_air():
-    one = caddy_envelope(grow=CC, top=HC + 5)
-    return [bd.Pos(sx * BAY_X, 0, Z_SEAT) * one for sx in (-1, 1)]
+    out = []
+    for side in SIDES:
+        x, y = CADDY_XY[side]
+        out.append(bd.Pos(x, y, Z_SEAT) * caddy_envelope(side, grow=CC, top=HC + 5))
+    return out
 
 
 def latch_notch_frame():
     w, depth, r = LATCH_NOTCH
-    x1 = -(TUB_L / 2 - WALL_THICKNESS) + LATCH_REACH
-    tool = box_between((-FLANGE_LENGTH / 2 - 5, x1), (-w / 2, w / 2), (Z_TOP - depth, Z_TOP + 5))
+    x1 = TUB.bounds(Z_TOP, WALL_THICKNESS)[0] + LATCH_REACH
+    tool = box_between((-BIG, x1), (-w / 2, w / 2), (Z_TOP - depth, Z_TOP + 5))
     return tool.fillet(r, tool.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[0])
 
 
 def wire_notches_frame():
     """A U notch through the frame's +Y rim behind each caddy's wire channel."""
     w, depth = WIRE_CHANNEL
-    y = (BAY_W / 2 - 1, FLANGE_WIDTH / 2 + 5)
-    return [u_notch(w + 2 * CC, depth, Z_TOP, sx * BAY_X + CABLE_XY[0], y) for sx in (-1, 1)]
+    out = []
+    for side in SIDES:
+        x, y = CADDY_XY[side]
+        y_range = (y + CADDY[side].top[3] - 1, BIG)
+        out.append(u_notch(w + 2 * CC, depth, Z_TOP, x + CABLE_XY[0], y_range))
+    return out
 
 
 def saddle_relief():
     """Clears the saddle top between the two lip recesses down to the seat top, so no thin
     cusp is left standing between the recesses' rounded corners."""
-    reach = SADDLE_THICKNESS / 2 - LIP_WIDTH + CADDY_R + LIP_WIDTH + CC
-    half_w = CADDY_W / 2 + LIP_WIDTH + CC
-    return box_between((-reach, reach), (-half_w, half_w), (Z_SEAT + LIP_Z + CC, Z_TOP + 1))
+    reach = S2 - LIP_WIDTH + CADDY_R + LIP_WIDTH + CC
+    y0 = min(CADDY_XY[s][1] + CADDY[s].top[2] for s in SIDES) - LIP_WIDTH - CC
+    y1 = max(CADDY_XY[s][1] + CADDY[s].top[3] for s in SIDES) + LIP_WIDTH + CC
+    return box_between((X_SADDLE - reach, X_SADDLE + reach), (y0, y1), (Z_SEAT + LIP_Z + CC, Z_TOP + 1))
+
+
+def bed_trim(shape):
+    """Trim the rear of the collar's top to fit a BED_SIZE bed. The rear collar is the thick
+    one (the rear wall leans 17 deg, the rim edge flares further); the front one is ~2 mm."""
+    bb = shape.bounding_box()
+    if bb.size.X <= BED_SIZE - 1:
+        return shape
+    x1 = bb.min.X + BED_SIZE - 1
+    return one_solid(shape & box_between((-BIG, x1), (-BIG, BIG), (-1, BIG)), "bed trim")
 
 
 def frame_shell(wire=True):
@@ -278,28 +347,35 @@ def frame_shell(wire=True):
     body = frame_outer() - (air[0] + air[1]) - saddle_relief() - latch_notch_frame()
     if wire:
         body = body - wire_notches_frame()
-    return fillet_top(one_solid(body, "frame shell"), Z_TOP, RIM_FILLET)
+    body = one_solid(body, "frame shell")
+    try:
+        body = fillet_top(body, Z_TOP, RIM_FILLET)
+    except ValueError:      # the rim strip outside the front lip recess is only ~1.5 mm wide
+        body = fillet_top(body, Z_TOP, RIM_FILLET / 2)
+    return bed_trim(body)
 
 
 def frame_floor_cuts():
     z = (-1.0, FLOOR_THICKNESS + 1)
     cuts = []
-    for sx in (-1, 1):
-        xc = sx * BAY_X
+    for side in SIDES:
+        xc, yc = CADDY_XY[side]
+        xf, xr, _, _ = CADDY[side].bounds(0.0)          # the caddy's floor, centred on it
+        xm = xc + (xf + xr) / 2
         for dx in (-LIGHTEN_XY[0], LIGHTEN_XY[0]):
-            cuts.append(stadium_cut(*LIGHTEN_SLOT, xc + dx, LIGHTEN_XY[1], *z, along_y=True))
-        cuts.append(stadium_cut(*FRAME_CABLE_SLOT, xc + CABLE_XY[0], CABLE_XY[1], *z))
+            cuts.append(stadium_cut(*LIGHTEN_SLOT, xm + dx, yc + LIGHTEN_XY[1], *z, along_y=True))
+        cuts.append(stadium_cut(*FRAME_CABLE_SLOT, xc + CABLE_XY[0], yc + CABLE_XY[1], *z))
     return cuts
 
 
 # ---------------------------------------------------------------- caddies (Parts B, C)
-def cavity(z0, z1):
-    return bd.loft([tub(z0, -WALL_THICKNESS), tub(z1, -WALL_THICKNESS)], ruled=True)
+def cavity(side, z0, z1):
+    return CADDY[side].loft(z0, z1, WALL_THICKNESS)
 
 
-def mid_wall(z0, z1):
+def mid_wall(side, z0, z1):
     """The caddy outline through the middle of its wall: clips what is fused to the wall."""
-    return bd.loft([tub(z0, -WALL_THICKNESS / 2), tub(z1, -WALL_THICKNESS / 2)], ruled=True)
+    return CADDY[side].loft(z0, z1, WALL_THICKNESS / 2)
 
 
 def pockets(side):
@@ -308,7 +384,7 @@ def pockets(side):
     The handle folds toward +X, over the full-length bay on that side.
     """
     s, t = SPINE_SLOT / 2, WALL_THICKNESS / 2
-    yd = divider_y(END_POCKET[side])
+    yd = divider_y(side, END_POCKET[side])
     if side == "left":
         return {
             "spine_slot": ((-s, s), (-BIG, BIG)),
@@ -339,11 +415,11 @@ def is_tangent(edge, faces):
     return abs(faces[0].normal_at(p).dot(faces[1].normal_at(p))) > 0.999
 
 
-def pocket_air(xr, yr):
+def pocket_air(full, xr, yr):
     """One compartment's air from the floor to above the divider tops, its floor edges and
-    inside corners rounded (INTERNAL_FILLET)."""
-    air = one_solid(cavity(FLOOR_THICKNESS, Z_DIV + 1)
-                    & box_between(xr, yr, (FLOOR_THICKNESS - 1, Z_DIV + 2)), "pocket")
+    inside corners rounded (INTERNAL_FILLET). `full` is the caddy's whole cavity: the pockets
+    and the air above the dividers are cut from one loft, so their walls are one surface."""
+    air = one_solid(full & box_between(xr, yr, (FLOOR_THICKNESS - 1, Z_DIV + 1)), "pocket")
     rounds = [e for e, fs in edge_faces(air).items()
               if e.bounding_box().min.Z < Z_DIV + 1 - 1e-3 and not is_tangent(e, fs)]
     return air.fillet(INTERNAL_FILLET, rounds)
@@ -387,17 +463,19 @@ def fixed_arch():
     return one_solid(block - window, "fixed arch")
 
 
-def caddy_cuts():
+def caddy_cuts(side):
     """Rim notches and the cable hole, caddy frame, RHD as drawn."""
+    _, half_l, _, half_w = CADDY[side].top
     cuts = []
-    out = CADDY_W / 2 + LIP_WIDTH + 5
-    inside = CADDY_W / 2 - WALL_THICKNESS - 1
-    # lid-latch relief at both long ends (the caddy turns either way), flush with the frame notch
-    w, depth, r = LATCH_NOTCH
-    xs = (CADDY_L / 2 - WALL_THICKNESS - 1, CADDY_L / 2 + LIP_WIDTH + 5)
-    tool = box_between(xs, (-w / 2 - CC, w / 2 + CC), (HC - depth, HC + 5))
-    tool = tool.fillet(r + CC, tool.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[0])
-    cuts += [tool, bd.mirror(tool, bd.Plane.YZ)]
+    out = half_w + LIP_WIDTH + 5
+    inside = half_w - WALL_THICKNESS - 1
+    # lid-latch relief under the frame's notch: the front caddy's front end only (each caddy
+    # is shaped to its own end of the bin, so they no longer turn around)
+    if side == "left":
+        w, depth, r = LATCH_NOTCH
+        x_in = caddy_inner(side, HC - depth)[0] + 1          # 1 mm into the air at its bottom
+        tool = box_between((-half_l - LIP_WIDTH - 5, x_in), (-w / 2 - CC, w / 2 + CC), (HC - depth, HC + 5))
+        cuts.append(tool.fillet(r + CC, tool.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[0]))
     # thumb notch: a shallow circular dip in the -Y end rim
     chord, sag = THUMB_NOTCH
     rt = ((chord / 2) ** 2 + sag ** 2) / (2 * sag)
@@ -409,19 +487,21 @@ def caddy_cuts():
 
 
 def caddy_body(side):
-    body = caddy_envelope() - cavity(Z_DIV, HC + 5)
-    body = body - [pocket_air(*xy) for xy in pockets(side).values()]
+    full = cavity(side, FLOOR_THICKNESS, HC + 5)
+    body = caddy_envelope(side) - (full & box_between((-BIG, BIG), (-BIG, BIG), (Z_DIV, HC + 6)))
+    body = body - [pocket_air(full, *xy) for xy in pockets(side).values()]
     body = one_solid(body, "caddy shell")
     if FOLDING:
         body = body.fuse(*trunnion_posts(), *rest_pads()).clean()
     else:
-        body = body.fuse(fixed_arch() & mid_wall(0, HC)).clean()
-    body = body - caddy_cuts()
+        body = body.fuse(fixed_arch() & mid_wall(side, 0, HC)).clean()
+    body = body - caddy_cuts(side)
     if FOLDING:
         body = body - pin_bores()
     body = fillet_top(one_solid(body, f"sub caddy {side}"), HC, RIM_FILLET)
     size = body.bounding_box().size
-    assert abs(size.X - (CADDY_L + 2 * LIP_WIDTH)) < 0.01 and abs(size.Z - HC) < 0.01, size
+    xf, xr, _, _ = CADDY[side].top
+    assert abs(size.X - (xr - xf + 2 * LIP_WIDTH)) < 0.01 and abs(size.Z - HC) < 0.01, size
     return body
 
 
@@ -460,16 +540,16 @@ def handle_axis_frame():
 HATCH_PITCH, HATCH_RIB, HATCH_HEIGHT, HATCH_MARGIN = 6.0, 1.0, 0.4, 1.5
 
 
-def pocket_floor(xr, yr):
+def pocket_floor(side, xr, yr):
     """A compartment's floor outline (unrounded), moved down to Z = 0."""
-    region = bd.Pos(0, 0, -FLOOR_THICKNESS) * tub(FLOOR_THICKNESS, -WALL_THICKNESS)
+    region = bd.Pos(0, 0, -FLOOR_THICKNESS) * tub(side, FLOOR_THICKNESS, -WALL_THICKNESS)
     rect = bd.Pos((xr[0] + xr[1]) / 2, (yr[0] + yr[1]) / 2) * bd.Rectangle(xr[1] - xr[0], yr[1] - yr[0]).face()
     return (region & rect).faces()[0]
 
 
-def mat_shape(xr, yr, hole):
+def mat_shape(side, xr, yr, hole):
     """A TPU mat on Z = 0: 45 deg edge clear of the R2.5 floor fillet, raised diagonal hatch."""
-    floor = pocket_floor(xr, yr)
+    floor = pocket_floor(side, xr, yr)
     bottom_in = INTERNAL_FILLET + MAT_CLEARANCE
     top_in = bottom_in - MAT_THICKNESS
     low = bd.offset(floor, -bottom_in, kind=bd.Kind.INTERSECTION).faces()[0]
@@ -499,12 +579,13 @@ def mat_shape(xr, yr, hole):
 def liner_set():
     """Every compartment's mat, at its place in the frame's layout, on Z = 0."""
     mats = []
-    for side, sx in (("left", -1), ("right", 1)):
+    for side in SIDES:
+        x, y = CADDY_XY[side]
         for name, (xr, yr) in pockets(side).items():
             if name == "spine_slot":
                 continue
-            mat = mat_shape(xr, yr, hole=(name == "end_pocket"))
-            mat = bd.Pos(sx * BAY_X, 0, 0) * handed(mat)
+            mat = mat_shape(side, xr, yr, hole=(name == "end_pocket"))
+            mat = bd.Pos(x, handed_y(y), 0) * handed(mat)
             mats.append(finish(mat, f"mat_{side}_{name}", MAT_COLOR, fdm(tpu=True)))
     return mats
 
@@ -514,21 +595,21 @@ def liner_set():
 def outer_dropin_frame():
     body = frame_shell() - frame_floor_cuts()
     body = one_solid(body, "outer frame")
-    size = body.bounding_box().size
-    assert abs(size.X - FLANGE_LENGTH) < 0.01 and abs(size.Y - FLANGE_WIDTH) < 0.01 \
-        and abs(size.Z - TRAY_DEPTH) < 0.01, size
+    bb = body.bounding_box()
+    assert abs(bb.min.Z) < 0.01 and abs(bb.max.Z - TRAY_DEPTH) < 0.01, bb
+    assert max(bb.size.X, bb.size.Y) < BED_SIZE, f"frame {bb.size} over the bed"
     return finish(handed(body), "outer_dropin_frame", FRAME_COLOR, fdm())
 
 
 @model
 def sub_caddy_left():
-    """Front bay caddy: sunglasses bay | spine | accessory bay + end pocket."""
+    """Front bay caddy: sunglasses bay | spine | accessory bay + end pocket (front wall 5 deg)."""
     return finish(handed(caddy_body("left")), "sub_caddy_left", CADDY_COLOR, fdm())
 
 
 @model
 def sub_caddy_right():
-    """Rear bay caddy: two side bays flanking the spine, a full-width end pocket."""
+    """Rear bay caddy: two side bays flanking the spine, a full-width end pocket (rear wall 17 deg)."""
     return finish(handed(caddy_body("right")), "sub_caddy_right", CADDY_COLOR, fdm())
 
 
@@ -546,27 +627,36 @@ def tpu_liners():
 
 @model
 def fit_test_ring():
-    """The top FIT_RING_HEIGHT of the frame: flange, lip seat, upper walls and latch notch."""
+    """The top FIT_RING_HEIGHT of the frame: the collar that seats in the rim edge, lip seat,
+    upper walls down past the throat, and latch notch."""
     z0 = Z_TOP - FIT_RING_HEIGHT
     ring = frame_shell(wire=False) & box_between((-BIG, BIG), (-BIG, BIG), (z0, Z_TOP + 1))
     ring = bd.Pos(0, 0, -z0) * one_solid(ring, "fit ring")
     return finish(handed(ring), "fit_test_ring", FRAME_COLOR, fdm())
 
 
-def pivot_axis(xc):
+def caddy_at(side):
+    """The caddy's origin in the finished (handed) frame."""
+    x, y = CADDY_XY[side]
+    return x, handed_y(y)
+
+
+def pivot_axis(side):
     """+angle lifts the handle from folded (over +X) toward upright."""
-    return bd.Axis((xc, 0, Z_SEAT + Z_PIVOT), (0, -1, 0))
+    x, y = caddy_at(side)
+    return bd.Axis((x, y, Z_SEAT + Z_PIVOT), (0, -1, 0))
 
 
-def placed_handle(xc, angle):
+def placed_handle(side, angle):
     handle = bd.Pos(0, 0, -AXIS_UP) * folding_handle().shape
-    return bd.Pos(xc, 0, Z_SEAT + Z_PIVOT) * bd.Rot(0, -angle, 0) * handle
+    x, y = caddy_at(side)
+    return bd.Pos(x, y, Z_SEAT + Z_PIVOT) * bd.Rot(0, -angle, 0) * handle
 
 
 def placed_parts(lift=0.0):
     frame = outer_dropin_frame().shape
-    left = bd.Pos(-BAY_X, 0, Z_SEAT + lift) * sub_caddy_left().shape
-    right = bd.Pos(BAY_X, 0, Z_SEAT + lift) * sub_caddy_right().shape
+    left = bd.Pos(*caddy_at("left"), Z_SEAT + lift) * sub_caddy_left().shape
+    right = bd.Pos(*caddy_at("right"), Z_SEAT + lift) * sub_caddy_right().shape
     liners = bd.Pos(0, 0, Z_SEAT + FLOOR_THICKNESS + lift) * tpu_liners().shape
     finish(frame, "outer_dropin_frame", FRAME_COLOR)
     finish(left, "sub_caddy_left", CADDY_COLOR)
@@ -584,16 +674,15 @@ def bento_assembly():
     frame, left, right, liners = placed_parts()
     parts = [frame, left, right, liners]
     if FOLDING:
-        for caddy, side, sx in ((left, "left", -1), (right, "right", 1)):
-            handle = finish(placed_handle(sx * BAY_X, 0.0), f"folding_handle_{side}", HANDLE_COLOR)
-            hinge = bd.RevoluteJoint(f"hinge_{side}", caddy, axis=pivot_axis(sx * BAY_X),
+        for caddy, side in ((left, "left"), (right, "right")):
+            handle = finish(placed_handle(side, 0.0), f"folding_handle_{side}", HANDLE_COLOR)
+            hinge = bd.RevoluteJoint(f"hinge_{side}", caddy, axis=pivot_axis(side),
                                      angular_range=(0, 90))
             bd.RigidJoint(f"hinge_{side}", handle, hinge.location)
             hinge.connect_to(handle.joints[f"hinge_{side}"], angle=HANDLE_OPEN_ANGLE_DEG)
             parts.append(handle)
     asm = bd.Compound(children=parts, label="bento_assembly")
     bb = asm.bounding_box()
-    assert abs(bb.size.X - FLANGE_LENGTH) < 0.01 and abs(bb.size.Y - FLANGE_WIDTH) < 0.01, bb.size
     if not FOLDING or HANDLE_OPEN_ANGLE_DEG == 0:
         assert abs(bb.size.Z - TRAY_DEPTH) < 0.01, bb.size
     if FOLDING:
@@ -609,8 +698,8 @@ def bento_exploded_view():
     frame, left, right, liners = placed_parts(lift)
     parts = [frame, left, right, liners]
     if FOLDING:
-        for side, sx in (("left", -1), ("right", 1)):
-            handle = bd.Pos(0, 0, lift) * placed_handle(sx * BAY_X, HANDLE_OPEN_ANGLE_DEG)
+        for side in SIDES:
+            handle = bd.Pos(0, 0, lift) * placed_handle(side, HANDLE_OPEN_ANGLE_DEG)
             parts.append(finish(handle, f"folding_handle_{side}", HANDLE_COLOR))
     return bd.Compound(children=parts, label="bento_exploded_view")
 

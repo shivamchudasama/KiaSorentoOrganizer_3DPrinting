@@ -1,63 +1,76 @@
 """Cantilever swing-out tiered centre-console organizer, Kia Sorento 2026 India spec (MQ4, RHD).
 
 Concept 2 (`docs/references/Concept_Design_2.png`, brief in `design_brief.md`): a drafted
-lower tub that hangs from a resting flange, and an upper tray above it that swings 45 deg
-about one corner on an M5 pivot (heat-set insert in a boss of the lower tub, flanged printed
-bushing in the upper tray's corner lug).
+lower tub that hangs in the bin, and an upper tray above it that swings 45 deg about one
+corner on an M5 pivot (heat-set insert in a boss of the lower tub, flanged printed bushing in
+the upper tray's corner lug).
+
+Sized to the scanned bin (`src/reference_bin_cavity/`, `docs/measurements.md` section 5). The
+lower tub's walls lean like the bin's (front 5 deg, rear 17 deg, sides 2 deg) and it is fitted
+`fit_clearance` inside the scanned cavity from its floor up to the throat; above the throat a
+collar flares out at 45 deg until it meets the rounded rim edge, and the tub rests on that
+flare (expect it to settle ~2-3 mm below its modelled height). Its top stands `top_above_rim`
+above the side-wall tops (the opening carried straight up), so the upper tray swings clear of
+the rim edge and of the front lip (196 above the felt). The upper tray's outline is the lower
+tub's outline at its top, inside the bin opening.
 
 Frame (mm, +Z up, lower tub floor on Z = 0):
-  -X  front of the car (latch notch)        +X  rear of the car
+  -X  front of the car (latch notch)        +X  rear of the car (lid hinge)
   +Y  the car's right = driver's side in an RHD car
+  X = Y = 0 on the bin's throat centre, as in the cavity model; the lower tub's underside is
+  Z_BASE above the bin's felt floor.
 The pivot sits in the rear corner on the passenger side (+X, -Y in RHD); the tray's front end
 swings toward the passenger, opening the driver-side front of the lower tub. `mirror_for_rhd`
-= 0 mirrors every part across the car's centre line for LHD.
+= 0 mirrors every part across the car's centre line for LHD (fitted to the same bin).
 
 Z stack (closed):
-  0 ......... 46.5  lower tub, resting flange on top (Z_RIM = LOWER_TRAY_HEIGHT - gap)
+  0 ......... 46.5  lower tub (Z_RIM = LOWER_TRAY_HEIGHT - gap), its top 3 above the rim
   46.5 ...... 48.0  bushing thrust flange: the axial gap the upper tray swings in
-  48.0 ...... 72.0  upper tray (UPPER_TRAY_HEIGHT)
+  48.0 ...... 72.0  upper tray (UPPER_TRAY_HEIGHT): needs ~29 mm under the closed lid,
+                    which is not measured
 
-The outer numbers come from an aftermarket MQ4 tray listing, not from the car: print
-`fit_test_ring` first and tune the params.
-
+The scan is good to about +-2 mm: print `fit_test_ring` (collar and throat band) first.
 Process: FDM. Trays in PETG/ASA/ABS, bushing in nylon/POM/PETG, each printed as modelled.
-Check: cad model dfm "$ID" --process printing --technology fdm
+Check: cad model dfm "$ID" --process printing --technology fdm --build-volume 256x256x256
 """
 
 import math
+import sys
+from pathlib import Path
 
 import build123d as bd
 from cad import model
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reference_bin_cavity"))
+import bin_geometry as bg  # noqa: E402
+
 # ---------------------------------------------------------------- parameters
-FLANGE_LENGTH = model.param("flange_length", 288.0, min=200, max=340, unit="mm")
-FLANGE_WIDTH = model.param("flange_width", 211.0, min=150, max=260, unit="mm")
 TOTAL_HEIGHT = model.param("total_height", 72.0, min=40, max=120, unit="mm")
 LOWER_TRAY_HEIGHT = model.param("lower_tray_height", 48.0, min=25, max=90, unit="mm")
 UPPER_TRAY_HEIGHT = model.param("upper_tray_height", 24.0, min=15, max=40, unit="mm")
-FLANGE_OVERHANG = model.param("flange_overhang", 7.5, min=3, max=15, unit="mm")
+TOP_ABOVE_RIM = model.param("top_above_rim", 3.0, min=-5, max=10, unit="mm")
+FIT_CLEARANCE = model.param("fit_clearance", 1.5, min=0.5, max=4, unit="mm")
+BED_SIZE = model.param("bed_size", 256.0, min=200, max=400, unit="mm")   # the collar is capped 1 mm under it
+FRONT_DRAFT = model.param("front_draft", 5.0, min=0, max=10, unit="deg")
+REAR_DRAFT = model.param("rear_draft", 17.0, min=0, max=25, unit="deg")
+SIDE_DRAFT = model.param("side_draft", 2.0, min=0, max=6, unit="deg")
 WALL_THICKNESS = model.param("wall_thickness", 2.5, min=1.6, max=4, unit="mm")
 FLOOR_THICKNESS = model.param("floor_thickness", 2.6, min=1.6, max=5, unit="mm")
-DRAFT_ANGLE_DEG = model.param("draft_angle", 4.0, min=0, max=8, unit="deg")
-CORNER_RADIUS = model.param("corner_radius", 14.0, min=8, max=25, unit="mm")
+CORNER_RADIUS = model.param("corner_radius", 8.0, min=4, max=25, unit="mm")
 MIRROR_FOR_RHD = model.param("mirror_for_rhd", 1, min=0, max=1)          # 1 = RHD, 0 = LHD
 SWING_ANGLE_DEG = model.param("swing_angle", 45.0, min=0, max=45, unit="deg")
 PIVOT_SCREW_DIA = model.param("pivot_screw_dia", 5.0, min=3, max=6, unit="mm")
 HEATSET_INSERT_OD = model.param("heatset_insert_od", 7.0, min=4, max=8, unit="mm")
 BUSHING_CLEARANCE = model.param("bushing_clearance", 0.3, min=0.1, max=0.6, unit="mm")
-
-UPPER_LENGTH = model.param("upper_length", 264.0, min=180, max=280, unit="mm")
-UPPER_WIDTH = model.param("upper_width", 188.0, min=120, max=205, unit="mm")
-FIT_RING_HEIGHT = model.param("fit_ring_height", 4.0, min=2, max=20, unit="mm")
+FIT_RING_HEIGHT = model.param("fit_ring_height", 26.0, min=2, max=40, unit="mm")
 
 # Features (fixed by the brief; edit here if needed)
-FLANGE_THICKNESS = 3.0
 AXIAL_GAP = 1.5                     # bushing thrust flange = gap between the trays
 RIM_FILLET = 1.0
 NOTCH_WIDTH, NOTCH_DEPTH, NOTCH_RADIUS = 36.0, 10.0, 3.5
 
 # pivot (Section A-A)
-PIVOT_INSET = 12.0                  # pivot axis from the lower tub's inner walls, at the floor
+PIVOT_INSET = 12.0                  # pivot axis from the lower tub's inner walls, at the boss top
 BOSS_OD = 22.0
 SHOULDER_OD = 19.0                  # raised thrust shoulder = bushing flange OD
 SHOULDER_HEIGHT = 1.5
@@ -89,7 +102,7 @@ POCKET_RIB_HEIGHT = 10.0
 RIB_T = 2.2
 FLOOR_RIB_HEIGHT, FLOOR_RIB_PITCH, FLOOR_RIB_WIDTH, FLOOR_RIB_MARGIN = 0.8, 4.0, 2.2, 2.5
 
-# upper layout
+# upper layout (x from the upper tray's front inner wall, y from its centre line)
 COIN_IDS = (28.5, 26.0, 23.5)       # Rs 20, Rs 10, Rs 5 (and smaller) - largest by the pivot
 COIN_DEPTH = 16.0
 COIN_WEB = 3.0
@@ -100,12 +113,12 @@ CARD_STEP_TOPS = (14.0, 18.0, 22.0)  # front to rear
 CARD_SLOT_FLOOR = 3.0
 PEN_W, PEN_L = 16.0, 140.0
 PEN_BLOCK_TOP = 16.0
-PEN_BLOCK_X0 = -62.0
+PEN_BLOCK_FROM_FRONT = 60.0         # pen block's front end
 RAIL_T, RAIL_HEIGHT = 2.2, 10.0
-FRONT_RAIL_X = -84.0                # cross rail: front bay | main pad
-SPLIT_RAIL_Y = -45.0                # splits the front bay
+FRONT_BAY_DEPTH = 45.5              # cross rail: front bay | main pad
+SPLIT_RAIL_DY = -45.0               # splits the front bay
 CABLE_SLOT = (5.0, 36.0)
-CABLE_SLOT_YS = (-40.0, 20.0)
+CABLE_SLOT_DYS = (-40.0, 20.0)
 HANDLE_CUT = (14.0, 44.0, 4.0)      # along X, along Y, corner radius
 HANDLE_BLOCK = (20.0, 54.0)
 HANDLE_LIP = 2.0
@@ -122,13 +135,18 @@ BIG = 400.0
 assert abs(LOWER_TRAY_HEIGHT + UPPER_TRAY_HEIGHT - TOTAL_HEIGHT) < 1e-6, \
     "total_height must equal lower_tray_height + upper_tray_height"
 RHD = bool(MIRROR_FOR_RHD)
-TAN = math.tan(math.radians(DRAFT_ANGLE_DEG))
-Z_RIM = LOWER_TRAY_HEIGHT - AXIAL_GAP               # lower tub top (flange top)
+Z_RIM = LOWER_TRAY_HEIGHT - AXIAL_GAP               # lower tub top
 Z_SWING = LOWER_TRAY_HEIGHT                         # upper tray underside
-Z_FLANGE = Z_RIM - FLANGE_THICKNESS                 # flange underside at its outer edge
-Z_CHAMFER = Z_FLANGE - FLANGE_OVERHANG              # 45 deg chamfer starts here (tub top)
-TUB_L = FLANGE_LENGTH - 2 * FLANGE_OVERHANG         # 273
-TUB_W = FLANGE_WIDTH - 2 * FLANGE_OVERHANG          # 196
+Z_BASE = bg.RIM_Z + TOP_ABOVE_RIM - Z_RIM           # bin height of the lower tub's underside
+Z_CHAMFER = bg.THROAT_Z - Z_BASE                    # tub top at the throat; the collar above
+assert Z_BASE >= 1.0, "lower_tray_height reaches the bin floor"
+assert 0 < Z_CHAMFER < Z_RIM - 2, "the lower tub's top must be above the throat"
+TANS = tuple(math.tan(math.radians(a)) for a in (FRONT_DRAFT, REAR_DRAFT, SIDE_DRAFT, SIDE_DRAFT))
+# Built in the RHD layout; for LHD against the mirrored bin, so that `handed` (which mirrors
+# the finished parts) lands them in the real bin.
+BIN_MIRROR = not RHD
+TUB = bg.DraftedBox(*bg.fit_box(Z_BASE, bg.THROAT_Z, TANS, FIT_CLEARANCE, mirror=BIN_MIRROR),
+                    z_ref=Z_CHAMFER, tans=TANS, radius=CORNER_RADIUS)
 Z_BOSS = Z_RIM - SHOULDER_HEIGHT                    # boss body top; shoulder up to Z_RIM
 LUG_THICKNESS = UPPER_TRAY_HEIGHT - LUG_CBORE_DEPTH # 20.5
 SLEEVE_H = LUG_THICKNESS + BUSHING_AXIAL_PLAY       # 20.9
@@ -137,25 +155,19 @@ SLEEVE_OD = LUG_BORE - BUSHING_CLEARANCE
 Z_SLEEVE_TOP = Z_RIM + AXIAL_GAP + SLEEVE_H         # screw head seat, 68.9
 
 
-def out_off(z):
-    """Outward offset of the drafted tub wall at height z, from the tub top."""
-    return (z - Z_CHAMFER) * TAN
+def inner_box(z):
+    """(x_front, x_rear, y_left, y_right) of the lower tub's cavity at height z."""
+    return TUB.bounds(z, WALL_THICKNESS)
 
 
-def inner_half(z):
-    d = out_off(z) - WALL_THICKNESS
-    return TUB_L / 2 + d, TUB_W / 2 + d
-
-
-X_IN, Y_IN = inner_half(FLOOR_THICKNESS)            # cavity half sizes at the floor
-PIVOT = (X_IN - PIVOT_INSET, -(Y_IN - PIVOT_INSET)) # RHD: rear, passenger side
+X_FRONT_IN, X_REAR_IN, Y_LEFT_IN, Y_RIGHT_IN = inner_box(FLOOR_THICKNESS)   # cavity at the floor
+# RHD: rear, passenger side; set from the walls at the boss top (the rear wall leans 17 deg,
+# so lower down the boss runs into the wall)
+_, _X_REAR_BOSS, _Y_LEFT_BOSS, _ = inner_box(Z_BOSS)
+PIVOT = (_X_REAR_BOSS - PIVOT_INSET, _Y_LEFT_BOSS + PIVOT_INSET)
 
 
 # ---------------------------------------------------------------- helpers
-def rrect(length, width, radius, z=0.0):
-    return bd.Pos(0, 0, z) * bd.RectangleRounded(length, width, radius).face()
-
-
 def box_between(x, y, z):
     return bd.Pos((x[0] + x[1]) / 2, (y[0] + y[1]) / 2, (z[0] + z[1]) / 2) * bd.Box(
         x[1] - x[0], y[1] - y[0], z[1] - z[0])
@@ -203,50 +215,52 @@ def fdm_plastic(nylon=False):
 
 
 # ---------------------------------------------------------------- lower tub
-def outer_section(z):
-    d = out_off(z)
-    return rrect(TUB_L + 2 * d, TUB_W + 2 * d, CORNER_RADIUS + d, z)
-
-
-def inner_section(z):
-    d = out_off(z) - WALL_THICKNESS
-    return rrect(TUB_L + 2 * d, TUB_W + 2 * d, CORNER_RADIUS + d, z)
-
-
 def cavity(z0, z1):
-    return bd.loft([inner_section(z0), inner_section(z1)], ruled=True)
+    return TUB.loft(z0, z1, WALL_THICKNESS)
 
 
 def mid_wall(z0, z1):
     """The tub's outline through the middle of its wall: clips what is fused to the wall."""
-    def section(z):
-        d = out_off(z) - WALL_THICKNESS / 2
-        return rrect(TUB_L + 2 * d, TUB_W + 2 * d, CORNER_RADIUS + d, z)
-    return bd.loft([section(z0), section(z1)], ruled=True)
+    return TUB.loft(z0, z1, WALL_THICKNESS / 2)
+
+
+def bin_clip():
+    """The scanned bin less the clearance, in the tub's frame, carried straight up past the
+    rim: the collar is cut to it."""
+    return bd.Pos(0, 0, -Z_BASE) * bg.cavity_loft(bg.THROAT_Z - 1, bg.RIM_Z, grow=-(FIT_CLEARANCE - 0.02),
+                                                  extend=20, mirror=BIN_MIRROR)
 
 
 def outer_body():
-    flange = rrect(FLANGE_LENGTH, FLANGE_WIDTH, CORNER_RADIUS + FLANGE_OVERHANG, Z_FLANGE)
-    sections = [outer_section(0.0), outer_section(Z_CHAMFER), flange,
-                bd.Pos(0, 0, FLANGE_THICKNESS) * flange]
-    return bd.loft(sections, ruled=True)
+    """The tub up to the throat, then the collar: a 45 deg flare cut to the rim edge."""
+    collar = TUB.flare(Z_CHAMFER, Z_RIM) & bin_clip()
+    return one_solid(TUB.loft(0.0, Z_CHAMFER) + collar, "outer body")
 
 
 def notch_tool():
-    x0 = -FLANGE_LENGTH / 2 - 5
-    x1 = -inner_half(Z_RIM)[0] + 6
-    tool = box_between((x0, x1), (-NOTCH_WIDTH / 2, NOTCH_WIDTH / 2),
+    x1 = inner_box(Z_RIM)[0] + 6
+    tool = box_between((-BIG, x1), (-NOTCH_WIDTH / 2, NOTCH_WIDTH / 2),
                        (Z_RIM - NOTCH_DEPTH, Z_RIM + 5))
     bottom = tool.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[0]
     return tool.fillet(NOTCH_RADIUS, bottom)
 
 
+def bed_trim(shape):
+    """Trim the rear of the collar's top to fit a BED_SIZE bed. The rear collar is the thick
+    one (the rear wall leans 17 deg, the rim edge flares further); the front one is ~2 mm."""
+    bb = shape.bounding_box()
+    if bb.size.X <= BED_SIZE - 1:
+        return shape
+    x1 = bb.min.X + BED_SIZE - 1
+    return one_solid(shape & box_between((-BIG, x1), (-BIG, BIG), (-1, BIG)), "bed trim")
+
+
 def lower_shell():
-    """Drafted tub, flange with its 45 deg underside chamfer, latch notch, rounded rim."""
+    """Drafted tub, collar seated in the rim edge, latch notch, rounded rim."""
     body = outer_body() - cavity(FLOOR_THICKNESS, Z_RIM + 2) - notch_tool()
     body = one_solid(body, "lower shell")
     top = body.faces().filter_by(bd.Axis.Z).group_by(bd.Axis.Z)[-1]
-    return body.fillet(RIM_FILLET, [e for f in top for e in f.edges()])
+    return bed_trim(body.fillet(RIM_FILLET, [e for f in top for e in f.edges()]))
 
 
 def pivot_boss():
@@ -285,8 +299,8 @@ def pivot_bores():
             cyl(SCREW_RELIEF_DIA / 2, z_insert - SCREW_RELIEF_DEPTH, z_insert + 0.01, PIVOT)]
 
 
-Y_PARTITION = -Y_IN + NARROW_BAY_WIDTH + WALL_THICKNESS / 2     # centre line
-CORNER_FD = (-X_IN, Y_IN)                                       # front, driver-side corner
+Y_PARTITION = Y_LEFT_IN + NARROW_BAY_WIDTH + WALL_THICKNESS / 2  # centre line
+CORNER_FD = (X_FRONT_IN, Y_RIGHT_IN)                            # front, driver-side corner
 
 
 def internal_walls():
@@ -313,9 +327,8 @@ def internal_walls():
 
 def floor_ribs():
     """Longitudinal anti-slip ribs over the primary bay, clear of the corner pocket."""
-    hl, hw = X_IN - FLOOR_RIB_MARGIN, Y_IN - FLOOR_RIB_MARGIN
-    region = rrect(2 * hl, 2 * hw, max(CORNER_RADIUS + out_off(FLOOR_THICKNESS)
-                                       - WALL_THICKNESS - FLOOR_RIB_MARGIN, 1.0))
+    hw = Y_RIGHT_IN - FLOOR_RIB_MARGIN
+    region = bd.Pos(0, 0, -FLOOR_THICKNESS) * TUB.section(FLOOR_THICKNESS, WALL_THICKNESS + FLOOR_RIB_MARGIN)
     y_min = Y_PARTITION + WALL_THICKNESS / 2 + FLOOR_RIB_MARGIN
     region = (region & (bd.Pos(0, (y_min + BIG) / 2) * bd.Rectangle(2 * BIG, BIG - y_min).face())).faces()[0]
     cx, cy = CORNER_FD
@@ -335,9 +348,19 @@ def floor_ribs():
 
 # ---------------------------------------------------------------- upper tray (local Z = 0)
 H = UPPER_TRAY_HEIGHT
-U_XI, U_YI = UPPER_LENGTH / 2 - WALL_THICKNESS, UPPER_WIDTH / 2 - WALL_THICKNESS
-X_DIV = U_XI - COIN_COLUMN                          # coin / card column | main pad
-X_COIN = (X_DIV + U_XI) / 2 + 1.5
+# outline: the lower tub's outer outline at its top (inside the bin opening)
+U_OUTLINE = bd.Pos(0, 0, -Z_RIM) * TUB.section(Z_RIM)
+U_XF, U_XR, U_YL, U_YR = TUB.bounds(Z_RIM, WALL_THICKNESS)     # inner walls
+U_CY = (U_YL + U_YR) / 2
+UPPER_LENGTH = U_XR - U_XF + 2 * WALL_THICKNESS
+UPPER_WIDTH = U_YR - U_YL + 2 * WALL_THICKNESS
+X_DIV = U_XR - COIN_COLUMN                          # coin / card column | main pad
+X_COIN = (X_DIV + U_XR) / 2 + 1.5
+FRONT_RAIL_X = U_XF + FRONT_BAY_DEPTH
+PEN_BLOCK_X0 = U_XF + PEN_BLOCK_FROM_FRONT
+SPLIT_RAIL_Y = U_CY + SPLIT_RAIL_DY
+CABLE_SLOT_YS = tuple(U_CY + dy for dy in CABLE_SLOT_DYS)
+assert X_DIV - PEN_BLOCK_X0 >= PEN_L + 2, "pen trough longer than its block"
 
 
 def coin_centres():
@@ -379,39 +402,37 @@ def stop_groove():
 
 
 def upper_body():
-    outline = rrect(UPPER_LENGTH, UPPER_WIDTH, CORNER_RADIUS)
-    outer = bd.extrude(outline, amount=H)
-    inner = bd.Pos(0, 0, FLOOR_THICKNESS) * bd.extrude(
-        rrect(2 * U_XI, 2 * U_YI, CORNER_RADIUS - WALL_THICKNESS), amount=H)
+    outer = bd.extrude(U_OUTLINE, amount=H)
+    inner = bd.Pos(0, 0, FLOOR_THICKNESS - Z_RIM) * bd.extrude(TUB.section(Z_RIM, WALL_THICKNESS), amount=H)
     return outer, outer - inner
 
 
 def handle_block(outer):
     """Finger handle on the front edge: an island with a vertical R4 finger cut-out."""
     bx, by = HANDLE_BLOCK
-    block = box_between((-BIG, -U_XI + bx), (-by / 2, by / 2), (0, H)) & outer
-    cx = -U_XI + 3.0 + HANDLE_CUT[0] / 2
-    cut = bd.extrude(bd.Pos(cx, 0, -1) * bd.RectangleRounded(*HANDLE_CUT).face(),
+    block = box_between((-BIG, U_XF + bx), (U_CY - by / 2, U_CY + by / 2), (0, H)) & outer
+    cx = U_XF + 3.0 + HANDLE_CUT[0] / 2
+    cut = bd.extrude(bd.Pos(cx, U_CY, -1) * bd.RectangleRounded(*HANDLE_CUT).face(),
                      amount=H + 2, dir=(0, 0, 1))
     block = one_solid(block - cut, "handle block")
     lip = [e for e in block.edges()
            if abs(e.bounding_box().min.Z - H) < 1e-6 and abs(e.bounding_box().max.Z - H) < 1e-6
            and abs(e.center().X - cx) < HANDLE_CUT[0] / 2 + 0.01
-           and abs(e.center().Y) < HANDLE_CUT[1] / 2 + 0.01]
+           and abs(e.center().Y - U_CY) < HANDLE_CUT[1] / 2 + 0.01]
     return block.fillet(HANDLE_LIP, lip)
 
 
 def card_block(outer):
-    xs = [X_DIV + (U_XI - X_DIV) * k / 3 for k in range(4)]
+    xs = [X_DIV + (U_XR - X_DIV) * k / 3 for k in range(4)]
     xs[-1] = BIG
     steps = [box_between((xs[k], xs[k + 1] + (0.01 if k < 2 else 0)), (Y_CARD, BIG),
                          (0, CARD_STEP_TOPS[k])) for k in range(3)]
     block = steps[0] + steps[1] + steps[2]
-    block = block & bd.extrude(rrect(UPPER_LENGTH, UPPER_WIDTH, CORNER_RADIUS), amount=H)
+    block = block & outer
     slots = []
-    y_mid = (Y_CARD + U_YI) / 2
+    y_mid = (Y_CARD + U_YR) / 2
     for k in range(3):
-        x_mid = (X_DIV + (U_XI - X_DIV) * (k + 0.5) / 3) - 1.5   # leans toward the rear
+        x_mid = (X_DIV + (U_XR - X_DIV) * (k + 0.5) / 3) - 1.5   # leans toward the rear
         slot = bd.Box(CARD_SLOT_W, CARD_SLOT_L, 40,
                       align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
         slots.append(bd.Pos(x_mid, y_mid, CARD_SLOT_FLOOR) * bd.Rot(0, CARD_TILT, 0) * slot)
@@ -425,9 +446,9 @@ def lower_console_tray():
     body = body.fuse(*pivot_boss(), *internal_walls(), *floor_ribs()).clean()
     body = body - pivot_bores()
     body = one_solid(body, "lower tray")
-    size = body.bounding_box().size
-    assert abs(size.X - FLANGE_LENGTH) < 0.01 and abs(size.Y - FLANGE_WIDTH) < 0.01, size
-    assert abs(body.bounding_box().max.Z - (Z_SWING + STOP_ENGAGE)) < 0.01, body.bounding_box()
+    bb = body.bounding_box()
+    assert max(bb.size.X, bb.size.Y) < BED_SIZE, f"lower tray {bb.size} over the bed"
+    assert abs(bb.max.Z - (Z_SWING + STOP_ENGAGE)) < 0.01, bb
     return finish(handed(body), "lower_console_tray", LOWER_COLOR, fdm_plastic())
 
 
@@ -442,7 +463,7 @@ def swing_out_upper_tray():
     cards, slots = card_block(outer)
     adds.append(cards)
     # pen trough block along the driver-side long edge
-    adds.append(box_between((PEN_BLOCK_X0, X_DIV + 0.01), (U_YI - PEN_W - 6.0, BIG),
+    adds.append(box_between((PEN_BLOCK_X0, X_DIV + 0.01), (U_YR - PEN_W - 6.0, BIG),
                             (0, PEN_BLOCK_TOP)) & outer)
     # low separator rails
     adds.append(box_between((FRONT_RAIL_X - RAIL_T / 2, FRONT_RAIL_X + RAIL_T / 2), (-BIG, BIG),
@@ -465,7 +486,7 @@ def swing_out_upper_tray():
     # pen trough: a U channel with round ends, 16 wide x 140 long
     pr = PEN_W / 2
     px = (PEN_BLOCK_X0 + X_DIV) / 2
-    py = U_YI - PEN_W / 2 - 3.0
+    py = U_YR - PEN_W / 2 - 3.0
     length = PEN_L - PEN_W
     cuts.append(bd.Pos(px, py, PEN_BLOCK_TOP) * bd.Rot(0, 90, 0) * bd.Cylinder(pr, length))
     for sx in (-1, 1):
@@ -539,8 +560,7 @@ def assembly(angle, label):
 def cantilever_assembly_closed():
     asm = assembly(0.0, "cantilever_assembly_closed")
     size = asm.bounding_box().size
-    assert abs(size.X - FLANGE_LENGTH) < 0.01 and abs(size.Y - FLANGE_WIDTH) < 0.01 \
-        and abs(size.Z - TOTAL_HEIGHT) < 0.01, size
+    assert abs(size.Z - TOTAL_HEIGHT) < 0.01, size
     return asm
 
 
@@ -551,7 +571,8 @@ def cantilever_assembly_open():
 
 @model
 def fit_test_ring():
-    """The top FIT_RING_HEIGHT of the lower tub's shell: flange and upper wall only."""
+    """The top FIT_RING_HEIGHT of the lower tub's shell: the collar that seats in the rim edge,
+    and the wall down past the throat."""
     z0 = Z_RIM - FIT_RING_HEIGHT
     ring = lower_shell() & box_between((-BIG, BIG), (-BIG, BIG), (z0, Z_RIM + 1))
     ring = bd.Pos(0, 0, -z0) * one_solid(ring, "fit ring")

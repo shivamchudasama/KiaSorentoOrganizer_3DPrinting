@@ -1,45 +1,62 @@
 """Concept 1 (after `docs/references/Sorento_Arm_Rest_*.jpg`): centre-armrest organizer
 tray for the Kia Sorento 2026, India spec (MQ4 facelift, RHD).
 
+Sized to the scanned bin (`src/reference_bin_cavity/`, `docs/measurements.md` section 5).
+The tray hangs in the bin's rounded rim edge: a tub whose walls lean like the bin's (front
+5 deg, rear 17 deg, sides 2 deg), fitted `fit_clearance` inside the scanned cavity from its
+floor up to the throat, and above the throat a collar that flares out at 45 deg until it
+meets the rim edge (less the clearance). The tray rests on that flare, which centres it; its
+top is `top_above_rim` from the side-wall tops, so nothing stands on the unmeasured deck or
+under the lid. Expect it to settle about 2-3 mm below its modelled height.
+
 Frame (mm, +Z up, tray floor on Z = 0, printed as modelled):
-  -X  front of the car (dashboard end, latch notch)     +X  rear of the car
+  -X  front of the car (dashboard end, latch notch)     +X  rear of the car (lid hinge)
   +Y  the car's right-hand side = driver's side in an RHD car
+  X = Y = 0 on the bin's throat centre, as in the cavity model; the tray's underside is
+  Z_BASE above the bin's felt floor.
 
-The outer numbers default to an aftermarket MQ4 tray listing (11.34 x 8.31 x 2.8 in).
-They are not measured in the car: print `fit_test_ring` first and tune the params.
-
+The scan is good to about +-2 mm: print `fit_test_ring` (collar and throat band) first.
 Process: FDM. Tray in PETG/ASA/ABS, mats in TPU 95A.
-Check: cad model dfm "$ID" --process printing --technology fdm
+Check: cad model dfm "$ID" --process printing --technology fdm --build-volume 256x256x256
 """
 
 import math
+import sys
+from pathlib import Path
 
 import build123d as bd
 from cad import model
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reference_bin_cavity"))
+import bin_geometry as bg  # noqa: E402
+
 # ---------------------------------------------------------------- parameters
-FLANGE_LENGTH = model.param("flange_length", 288.0, min=200, max=340, unit="mm")
-FLANGE_WIDTH = model.param("flange_width", 211.0, min=150, max=260, unit="mm")
-TOTAL_HEIGHT = model.param("total_height", 71.0, min=30, max=120, unit="mm")
-FLANGE_OVERHANG = model.param("flange_overhang", 7.5, min=2, max=15, unit="mm")
-FLANGE_THICKNESS = model.param("flange_thickness", 3.0, min=1.6, max=6, unit="mm")
+TOTAL_HEIGHT = model.param("total_height", 71.0, min=30, max=150, unit="mm")
+TOP_ABOVE_RIM = model.param("top_above_rim", -1.0, min=-20, max=5, unit="mm")
+FIT_CLEARANCE = model.param("fit_clearance", 1.5, min=0.5, max=4, unit="mm")
+BED_SIZE = model.param("bed_size", 256.0, min=200, max=400, unit="mm")   # the collar is capped 1 mm under it
+FRONT_DRAFT = model.param("front_draft", 5.0, min=0, max=10, unit="deg")
+REAR_DRAFT = model.param("rear_draft", 17.0, min=0, max=25, unit="deg")
+SIDE_DRAFT = model.param("side_draft", 2.0, min=0, max=6, unit="deg")
 WALL_THICKNESS = model.param("wall_thickness", 2.4, min=1.2, max=4, unit="mm")
 FLOOR_THICKNESS = model.param("floor_thickness", 2.6, min=1.2, max=5, unit="mm")
-DRAFT_ANGLE_DEG = model.param("draft_angle", 4.5, min=0, max=10, unit="deg")
-OUTER_CORNER_RADIUS = model.param("outer_corner_radius", 14.0, min=8, max=30, unit="mm")
+OUTER_CORNER_RADIUS = model.param("outer_corner_radius", 8.0, min=4, max=20, unit="mm")
 MIRROR_FOR_RHD = model.param("mirror_for_rhd", 1, min=0, max=1)          # 1 = RHD, 0 = LHD
 INCLUDE_COIN_HOLDER = model.param("include_coin_holder", 1, min=0, max=1)
+# Reliefs low on both long walls, after the aftermarket tray (probably to clear the factory
+# tray's side ledges). The scans found no ledge or obstruction on either side wall, so off.
+SIDE_RELIEFS = model.param("side_reliefs", 0, min=0, max=1)
 MAT_CLEARANCE = model.param("mat_clearance", 0.5, min=0.2, max=1.5, unit="mm")
 MAT_THICKNESS = model.param("mat_thickness", 1.6, min=1.0, max=3.0, unit="mm")
 
 # Layout
-FRONT_BAY_LENGTH = model.param("front_bay_length", 62.0, min=30, max=100, unit="mm")
-SIDE_CHANNEL_WIDTH = model.param("side_channel_width", 42.0, min=30, max=70, unit="mm")
-TROUGH_LENGTH = model.param("trough_length", 104.0, min=60, max=140, unit="mm")
+FRONT_BAY_LENGTH = model.param("front_bay_length", 50.0, min=30, max=100, unit="mm")
+SIDE_CHANNEL_WIDTH = model.param("side_channel_width", 42.0, min=36, max=70, unit="mm")
+TROUGH_LENGTH = model.param("trough_length", 70.0, min=40, max=140, unit="mm")
 DIVIDER_THICKNESS = model.param("divider_thickness", 2.4, min=1.2, max=4, unit="mm")
 DIVIDER_DROP = model.param("divider_drop", 3.0, min=0, max=10, unit="mm")
 INTERNAL_FILLET = model.param("internal_fillet", 3.0, min=1, max=5, unit="mm")
-FIT_RING_HEIGHT = model.param("fit_ring_height", 4.0, min=2, max=20, unit="mm")
+FIT_RING_HEIGHT = model.param("fit_ring_height", 22.0, min=2, max=40, unit="mm")
 
 # Features (fixed by the request; edit here if needed)
 RIM_FILLET = 1.2
@@ -62,52 +79,46 @@ TRAY_COLOR = "#2B2D30"
 MAT_COLOR = "#1A1A1A"
 
 # ---------------------------------------------------------------- derived numbers
-TAN = math.tan(math.radians(DRAFT_ANGLE_DEG))
-Z_FLANGE = TOTAL_HEIGHT - FLANGE_THICKNESS          # flange underside at its outer edge
-Z_CHAMFER = Z_FLANGE - FLANGE_OVERHANG              # 45 deg chamfer starts here (tub top)
-TUB_L = FLANGE_LENGTH - 2 * FLANGE_OVERHANG
-TUB_W = FLANGE_WIDTH - 2 * FLANGE_OVERHANG
+Z_BASE = bg.RIM_Z + TOP_ABOVE_RIM - TOTAL_HEIGHT    # bin height of the tray's underside
+Z_CHAMFER = bg.THROAT_Z - Z_BASE                    # tub top at the throat; the collar above
+assert Z_BASE >= 1.0, "total_height reaches the bin floor"
+assert 0 < Z_CHAMFER < TOTAL_HEIGHT - 2, "the tray's top must be above the throat"
+TANS = tuple(math.tan(math.radians(a)) for a in (FRONT_DRAFT, REAR_DRAFT, SIDE_DRAFT, SIDE_DRAFT))
+# the tub: the largest drafted box fit_clearance inside the bin from the tray floor to the throat
+TUB = bg.DraftedBox(*bg.fit_box(Z_BASE, bg.THROAT_Z, TANS, FIT_CLEARANCE),
+                    z_ref=Z_CHAMFER, tans=TANS, radius=OUTER_CORNER_RADIUS)
 Z_DIV = TOTAL_HEIGHT - DIVIDER_DROP                 # divider tops
 SIDE = 1.0 if MIRROR_FOR_RHD else -1.0              # side channel on the driver's side
 BIG = 400.0
 
 
-def out_off(z):
-    """Outward offset of the drafted tub wall at height z, from the tub top."""
-    return (z - Z_CHAMFER) * TAN
-
-
-def inner_half(z):
-    """Half length and half width of the cavity at height z."""
-    d = out_off(z) - WALL_THICKNESS
-    return TUB_L / 2 + d, TUB_W / 2 + d
-
-
-def rrect(length, width, radius, z):
-    face = bd.RectangleRounded(length, width, radius).face()
-    return bd.Pos(0, 0, z) * face
-
-
-def outer_section(z, extra=0.0):
-    d = out_off(z) + extra
-    return rrect(TUB_L + 2 * d, TUB_W + 2 * d, OUTER_CORNER_RADIUS + d, z)
-
-
-def inner_section(z):
-    d = out_off(z) - WALL_THICKNESS
-    return rrect(TUB_L + 2 * d, TUB_W + 2 * d, OUTER_CORNER_RADIUS + d, z)
+def inner_box(z):
+    """(x_front, x_rear, y_left, y_right) of the tray's cavity at height z."""
+    return TUB.bounds(z, WALL_THICKNESS)
 
 
 def cavity(z0, z1):
-    return bd.loft([inner_section(z0), inner_section(z1)], ruled=True)
+    return TUB.loft(z0, z1, WALL_THICKNESS)
+
+
+def mid_wall(z0, z1):
+    """The tray's outline through the middle of its wall: clips what is fused to the wall."""
+    return TUB.loft(z0, z1, WALL_THICKNESS / 2)
+
+
+def bin_clip():
+    """The scanned bin less the clearance, in the tray's frame: the collar is cut to it."""
+    return bd.Pos(0, 0, -Z_BASE) * bg.cavity_loft(bg.THROAT_Z - 1, bg.RIM_Z,
+                                                  grow=-(FIT_CLEARANCE - 0.02), extend=20)
 
 
 # Layout at floor level (the dividers stand vertical; the walls lean out above them)
-X_FRONT_IN, Y_SIDE_IN = inner_half(FLOOR_THICKNESS)
-X_FRONT_IN = -X_FRONT_IN
+X_FRONT_IN, X_REAR_IN, Y_LEFT_IN, Y_RIGHT_IN = inner_box(FLOOR_THICKNESS)
+Y_CH_WALL = Y_RIGHT_IN if SIDE > 0 else Y_LEFT_IN                 # the side channel's wall
+Y_MAIN_WALL = Y_LEFT_IN if SIDE > 0 else Y_RIGHT_IN               # the main bay's outer wall
 T2 = DIVIDER_THICKNESS / 2
 X_DIV1 = X_FRONT_IN + FRONT_BAY_LENGTH + T2                       # front transverse divider
-Y_DIV2 = SIDE * (Y_SIDE_IN - SIDE_CHANNEL_WIDTH - T2)             # side channel divider
+Y_DIV2 = Y_CH_WALL - SIDE * (SIDE_CHANNEL_WIDTH + T2)             # side channel divider
 X_DIV3 = X_DIV1 + T2 + TROUGH_LENGTH + T2                         # trough | coins divider
 
 
@@ -124,17 +135,26 @@ BAYS = {
     "trough": ((X_DIV1 + T2, X_DIV3 - T2), CHANNEL_Y),
     "coin_bay": ((X_DIV3 + T2, BIG), CHANNEL_Y),
 }
+COIN_SPAN = sum(d + COIN_CLEARANCE for d in COIN_SLOTS) + (len(COIN_SLOTS) + 1) * WALL_THICKNESS
+assert not INCLUDE_COIN_HOLDER or X_REAR_IN - (X_DIV3 + T2) >= COIN_SPAN, (
+    f"coin bay {X_REAR_IN - X_DIV3 - T2:.1f} mm long, the coin rings need {COIN_SPAN:.1f}: "
+    "shorten front_bay_length or trough_length")
 
-# Side-wall reliefs (one per long wall, mirrored) and the bosses that carry them inside
-Y_OUT_FLOOR = TUB_W / 2 + out_off(0.0)
-Y_RELIEF = Y_OUT_FLOOR - RELIEF_DEPTH               # relief floor, measured at the tray bottom
-Y_BOSS = Y_RELIEF - WALL_THICKNESS                  # boss face inside the tray
+# Side-wall reliefs (one per long wall) and the bosses that carry them inside. Each is drawn
+# on +Y for its own wall and mirrored to -Y for the left wall.
+_, _, Y_LEFT_OUT0, Y_RIGHT_OUT0 = TUB.bounds(0.0)
+RELIEF_SIDES = ((1, Y_RIGHT_OUT0), (-1, -Y_LEFT_OUT0)) if SIDE_RELIEFS else ()  # (side, |y| of wall)
 Z_RELIEF_KNEE = RELIEF_HEIGHT - RELIEF_DEPTH        # relief ceiling rises at 45 deg from here
 Z_BOSS_KNEE = Z_RELIEF_KNEE - WALL_THICKNESS + WALL_THICKNESS * math.sqrt(2)
 
+
+def y_boss(y_out):
+    """Boss face inside the tray, for a wall y_out from Y = 0 at the tray bottom."""
+    return y_out - RELIEF_DEPTH - WALL_THICKNESS
+
+
 # Keyhole centre: rear-outer corner of the main bay (outer = away from the channel)
-X_IN_FLOOR, Y_IN_FLOOR = inner_half(FLOOR_THICKNESS)
-KEYHOLE_XY = (X_IN_FLOOR - KEYHOLE_INSET[0], -SIDE * (Y_IN_FLOOR - KEYHOLE_INSET[1]))
+KEYHOLE_XY = (X_REAR_IN - KEYHOLE_INSET[0], Y_MAIN_WALL + SIDE * KEYHOLE_INSET[1])
 
 
 # ---------------------------------------------------------------- helpers
@@ -149,24 +169,31 @@ def yz_prism(points, x0, x1):
     return bd.extrude(bd.Face(wire), amount=x1 - x0, dir=(1, 0, 0))
 
 
+def on_side(shape, side):
+    return shape if side > 0 else bd.mirror(shape, bd.Plane.XZ)
+
+
 def boss_solids():
     """Material inside the tray behind each side-wall relief."""
-    far = Y_OUT_FLOOR + 20
-    pts = [(Y_BOSS, -1.0), (far, -1.0), (far, Z_BOSS_KNEE + far - Y_BOSS), (Y_BOSS, Z_BOSS_KNEE)]
-    half = RELIEF_WIDTH / 2 + WALL_THICKNESS
-    right = yz_prism(pts, RELIEF_X - half, RELIEF_X + half)
-    return [right, bd.mirror(right, bd.Plane.XZ)]
+    out = []
+    for side, y_out in RELIEF_SIDES:
+        far, yb = y_out + 20, y_boss(y_out)
+        pts = [(yb, -1.0), (far, -1.0), (far, Z_BOSS_KNEE + far - yb), (yb, Z_BOSS_KNEE)]
+        half = RELIEF_WIDTH / 2 + WALL_THICKNESS
+        out.append(on_side(yz_prism(pts, RELIEF_X - half, RELIEF_X + half), side))
+    return out
 
 
 def relief_tools():
-    far = Y_OUT_FLOOR + 20
-    pts = [(Y_RELIEF, -1.0), (far, -1.0), (far, Z_RELIEF_KNEE + far - Y_RELIEF),
-           (Y_RELIEF, Z_RELIEF_KNEE)]
-    tool = yz_prism(pts, RELIEF_X - RELIEF_WIDTH / 2, RELIEF_X + RELIEF_WIDTH / 2)
-    round_these = [e for e in tool.edges()
-                   if e.center().Z > -0.5 and e.center().Y < far - 0.5]
-    tool = tool.fillet(RELIEF_FILLET, round_these)
-    return [tool, bd.mirror(tool, bd.Plane.XZ)]
+    out = []
+    for side, y_out in RELIEF_SIDES:
+        far, yr = y_out + 20, y_out - RELIEF_DEPTH
+        pts = [(yr, -1.0), (far, -1.0), (far, Z_RELIEF_KNEE + far - yr), (yr, Z_RELIEF_KNEE)]
+        tool = yz_prism(pts, RELIEF_X - RELIEF_WIDTH / 2, RELIEF_X + RELIEF_WIDTH / 2)
+        round_these = [e for e in tool.edges()
+                       if e.center().Z > -0.5 and e.center().Y < far - 0.5]
+        out.append(on_side(tool.fillet(RELIEF_FILLET, round_these), side))
+    return out
 
 
 def edge_faces(shape):
@@ -197,7 +224,8 @@ def pocket(name):
     """The air of one bay from the floor to the divider tops, its floor and corners rounded."""
     xr, yr = BAYS[name]
     air = cavity(FLOOR_THICKNESS, Z_DIV) & box_between(xr, yr, (FLOOR_THICKNESS - 1, Z_DIV + 1))
-    air = air - boss_solids()
+    if SIDE_RELIEFS:
+        air = air - boss_solids()
     air = air.solids()[0]
     table = edge_faces(air)
     # round the bay's inside corners (convex edges of the air); the bosses' outside
@@ -218,21 +246,13 @@ def keyhole_face(grow=0.0):
     return bd.Pos(*KEYHOLE_XY) * (slot + hole).faces()[0]
 
 
-def mid_wall(z0, z1):
-    """The tray's outline through the middle of its wall: clips what is fused to the wall."""
-    def section(z):
-        d = out_off(z) - WALL_THICKNESS / 2
-        return rrect(TUB_L + 2 * d, TUB_W + 2 * d, OUTER_CORNER_RADIUS + d, z)
-    return bd.loft([section(z0), section(z1)], ruled=True)
-
-
 def coin_rings():
     """C-shaped coin tubes in a row along the channel's outer wall, mouths facing inward.
 
     A backing block fills behind the rings up to the drafted walls, so no wedge-shaped
     slot opens between a round ring and a leaning wall.
     """
-    x0, x1 = BAYS["coin_bay"][0][0], X_IN_FLOOR
+    x0, x1 = BAYS["coin_bay"][0][0], X_REAR_IN
     radii = [(d + COIN_CLEARANCE) / 2 for d in COIN_SLOTS]
     w = WALL_THICKNESS
     span = 2 * sum(radii) + (len(radii) + 1) * w
@@ -241,15 +261,15 @@ def coin_rings():
     x = (x0 + x1) / 2 - span / 2 + w                                  # left edge of first slot
     centres, outers = [], []
     for r in radii:
-        cx, cy = x + r, SIDE * (Y_IN_FLOOR - (r + w) + 0.2)
+        cx, cy = x + r, Y_CH_WALL - SIDE * (r + w - 0.2)
         centres.append((cx, cy, r))
         outers.append(bd.Pos(cx, cy, z0) * bd.Cylinder(r + w, z1 - z0, align=up))
         x = cx + r + w
-    y_back = min(abs(cy) for _, cy, _ in centres)
-    blocks = [box_between((X_DIV3, X_IN_FLOOR + 5), toward_wall(SIDE * y_back, SIDE), (z0, z1))]
+    y_back = SIDE * min(SIDE * cy for _, cy, _ in centres)
+    blocks = [box_between((X_DIV3, X_REAR_IN + 5), toward_wall(y_back, SIDE), (z0, z1))]
     # square the end rings' front corners into the cross divider and the rear wall
     for (cx, cy, r), xs in ((centres[0], (X_DIV3, centres[0][0])),
-                            (centres[-1], (centres[-1][0], X_IN_FLOOR + 5))):
+                            (centres[-1], (centres[-1][0], X_REAR_IN + 5))):
         blocks.append(box_between(xs, tuple(sorted((cy, cy - SIDE * (r + w)))), (z0, z1)))
     holder = outers[0]
     for piece in outers[1:] + blocks:                 # one by one: a Compound fuse leaves
@@ -266,18 +286,21 @@ def coin_rings():
     return holder.solids()[0]
 
 
+def one_solid(shape, name):
+    solids = shape.solids()
+    assert len(solids) == 1, f"{name} is {len(solids)} solids"
+    return solids[0]
+
+
 def outer_body():
-    flange = bd.Pos(0, 0, Z_FLANGE) * bd.RectangleRounded(
-        FLANGE_LENGTH, FLANGE_WIDTH, OUTER_CORNER_RADIUS + FLANGE_OVERHANG).face()
-    sections = [outer_section(0.0), outer_section(Z_CHAMFER), flange,
-                bd.Pos(0, 0, FLANGE_THICKNESS) * flange]
-    return bd.loft(sections, ruled=True)
+    """The tub up to the throat, then the collar: a 45 deg flare cut to the rim edge."""
+    collar = TUB.flare(Z_CHAMFER, TOTAL_HEIGHT) & bin_clip()
+    return one_solid(TUB.loft(0.0, Z_CHAMFER) + collar, "outer body")
 
 
 def notch_tool():
-    x0 = -FLANGE_LENGTH / 2 - 5
-    x1 = -inner_half(TOTAL_HEIGHT)[0] + 6
-    tool = box_between((x0, x1), (-NOTCH_WIDTH / 2, NOTCH_WIDTH / 2),
+    x1 = inner_box(TOTAL_HEIGHT)[0] + 6
+    tool = box_between((-BIG, x1), (-NOTCH_WIDTH / 2, NOTCH_WIDTH / 2),
                        (TOTAL_HEIGHT - NOTCH_DEPTH, TOTAL_HEIGHT + 5))
     bottom = tool.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[0]
     return tool.fillet(NOTCH_RADIUS, bottom)
@@ -289,23 +312,33 @@ def fillet_rim(shape):
     return shape.fillet(RIM_FILLET, edges)
 
 
+def bed_trim(shape):
+    """Trim the rear of the collar's top to fit a BED_SIZE bed. The rear collar is the thick
+    one (the rear wall leans 17 deg, the rim edge flares further); the front one is ~2 mm."""
+    bb = shape.bounding_box()
+    if bb.size.X <= BED_SIZE - 1:
+        return shape
+    x1 = bb.min.X + BED_SIZE - 1
+    return one_solid(shape & box_between((-BIG, x1), (-BIG, BIG), (-1, BIG)), "bed trim")
+
+
 def tray_shell():
-    """Outer body minus the whole cavity: walls, floor, flange, notch, rim fillet."""
+    """Outer body minus the whole cavity: walls, floor, collar, notch, rim fillet, bed trim."""
     body = outer_body() - cavity(FLOOR_THICKNESS, TOTAL_HEIGHT + 2) - notch_tool()
-    return fillet_rim(body.solids()[0])
+    return bed_trim(fillet_rim(body.solids()[0]))
 
 
 # ---------------------------------------------------------------- mats
 def bay_floor_face(name):
     xr, yr = BAYS[name]
-    hl, hw = inner_half(FLOOR_THICKNESS)
-    region = rrect(2 * hl, 2 * hw, OUTER_CORNER_RADIUS + out_off(FLOOR_THICKNESS) - WALL_THICKNESS, 0)
+    region = bd.Pos(0, 0, -FLOOR_THICKNESS) * TUB.section(FLOOR_THICKNESS, WALL_THICKNESS)
     rect = bd.Pos((xr[0] + xr[1]) / 2, (yr[0] + yr[1]) / 2) * bd.Rectangle(
         xr[1] - xr[0], yr[1] - yr[0]).face()
     face = region & rect
     half = RELIEF_WIDTH / 2 + WALL_THICKNESS
-    for s in (1, -1):
-        y0, y1 = (Y_BOSS, BIG) if s > 0 else (-BIG, -Y_BOSS)
+    for side, y_out in RELIEF_SIDES:
+        yb = y_boss(y_out)
+        y0, y1 = (yb, BIG) if side > 0 else (-BIG, -yb)
         face = face - (bd.Pos(RELIEF_X, (y0 + y1) / 2) * bd.Rectangle(2 * half, y1 - y0).face())
     return face.faces()[0]
 
@@ -369,8 +402,11 @@ def armrest_tray():
 
     # R1 on the divider tops and the scoop; not where a top meets the drafted outer wall
     def is_wall(face):
-        return face.geom_type == bd.GeomType.CONE or (
-            face.geom_type == bd.GeomType.PLANE and abs(face.normal_at(face.center()).Z) > 1e-3)
+        # the drafted walls are sloped planes or B-spline faces; divider sides are vertical
+        # planes and the scoop and inside corners are cylinders
+        if face.geom_type == bd.GeomType.CYLINDER:
+            return False
+        return face.geom_type != bd.GeomType.PLANE or abs(face.normal_at(face.center()).Z) > 1e-3
 
     table = edge_faces(core)
     rounds = []
@@ -390,7 +426,8 @@ def armrest_tray():
     body = tray_shell() + core
 
     # side-wall reliefs from outside
-    body = body - relief_tools()
+    if SIDE_RELIEFS:
+        body = body - relief_tools()
 
     if INCLUDE_COIN_HOLDER:
         body = body + coin_rings()
@@ -401,9 +438,9 @@ def armrest_tray():
 
     assert len(body.solids()) == 1, f"tray is {len(body.solids())} solids"
     body = body.solids()[0]
-    size = body.bounding_box().size
-    assert abs(size.X - FLANGE_LENGTH) < 0.01 and abs(size.Y - FLANGE_WIDTH) < 0.01 \
-        and abs(size.Z - TOTAL_HEIGHT) < 0.01, f"tray bounds {size}"
+    bb = body.bounding_box()
+    assert abs(bb.min.Z) < 0.01 and abs(bb.max.Z - TOTAL_HEIGHT) < 0.01, f"tray bounds {bb}"
+    assert max(bb.size.X, bb.size.Y) < BED_SIZE, f"tray bounds {bb.size} over the bed"
 
     from bd_materials import plastics
     from bd_materials.processes import fdm

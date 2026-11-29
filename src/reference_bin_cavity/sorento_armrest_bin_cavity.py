@@ -23,20 +23,21 @@ Frame (mm, +Z up), the same as the organizer designs:
 import build123d as bd
 from cad import model
 
+import bin_geometry as bg
+
 # ---------------------------------------------------------------- parameters
 CORNER_RADIUS = model.param("corner_radius", 3.0, min=0.5, max=8, unit="mm")
 FLOOR_FILLET = model.param("floor_fillet", 3.0, min=0, max=8, unit="mm")
 SHELL_WALL = model.param("shell_wall", 3.0, min=1, max=6, unit="mm")
 FIT_CLEARANCE = model.param("fit_clearance", 1.5, min=0, max=5, unit="mm")
 
-RIM_Z = 194.0          # side-wall tops; the front lip peaks at ~196
 DECK_MARGIN = 20.0     # visual deck around the opening in bin_shell (not measured)
 
-# ---------------------------------------------------------------- measured sections
-# Inner wall positions in the scan frame: x forward, y = car's right, mm. The shape is the
-# median of TrueDepth points per 5 mm height band. Side walls are measured at x = XM - 70
-# ("_rear") and XM + 70 ("_front") and are straight lines between: the driver-side wall angles
-# out ~2 deg toward the front. Then each row is moved to the five-scan median:
+# The measured sections and the frame transform live in bin_geometry.py (shared with the
+# designs). How each row was made: the shape is the median of TrueDepth points per 5 mm
+# height band. Side walls are measured at x = XM - 70 ("_rear") and XM + 70 ("_front") and are
+# straight lines between: the driver-side wall angles out ~2 deg toward the front. Then each
+# row is moved to the five-scan median:
 #   length: the front wall moves (-1.4 mm at the floor to +0.7 mm at Z = 145), because the
 #     other four scans read the front wall at 5.7-7.6 deg, against TrueDepth's 4.5 deg;
 #   width: every LiDAR scan reads 1.6-2.0 mm wider than TrueDepth up to Z = 145, so each side
@@ -45,51 +46,16 @@ DECK_MARGIN = 20.0     # visual deck around the opening in bin_shell (not measur
 # length and take the lower rows' +1.8 mm width instead. Z = 0 is extrapolated from 15-45 mm
 # (the 3 mm floor fillet hides it). Z = 185 side values are smoothed; the Z = 194 rim edge is
 # TrueDepth only.
-XM = 14.3
-SECTIONS = [
-    # z,     rear,   front, left_rear, left_front, right_rear, right_front
-    (0.0,   -74.8,   99.6,  -89.8,  -89.8,  85.3,  90.4),
-    (25.0,  -82.6,  101.4,  -90.0,  -90.0,  85.4,  90.7),
-    (65.0,  -94.9,  104.9,  -90.3,  -91.2,  85.6,  91.6),
-    (105.0, -107.1, 109.0,  -91.2,  -92.1,  85.9,  93.0),
-    (145.0, -119.7, 112.7,  -92.8,  -93.3,  87.0,  93.8),
-    (175.0, -129.8, 114.7,  -94.2,  -94.9,  88.2,  94.1),
-    (185.0, -137.0, 115.9,  -94.5,  -95.3,  88.5,  94.7),
-    (RIM_Z, -143.9, 118.6, -100.5,  -99.7,  93.4,  99.2),   # top of the rounded rim edge
-]
-THROAT = next(s for s in SECTIONS if s[0] == 175.0)
-CX = (THROAT[1] + THROAT[2]) / 2                 # throat centre, scan frame
-CY = (THROAT[3] + THROAT[4] + THROAT[5] + THROAT[6]) / 4
+RIM_Z, SECTIONS, THROAT = bg.RIM_Z, bg.SECTIONS, bg.THROAT
+section_points = bg.section_points
 
 CAVITY_COLOR = "#7FB3D5"
 SHELL_COLOR = "#3A3D42"
 ENVELOPE_COLOR = "#F5B041"
 
 
-def to_model(x_fwd, y_right):
-    """Scan frame -> model frame (-X front, +Y right, centred on the throat)."""
-    return -(x_fwd - CX), y_right - CY
-
-
-def section_points(row, grow=0.0):
-    """Corner points of one measured section, grown outward by `grow` mm."""
-    _, rear, front, lr, lf, rr, rf = row
-    rear, front = rear - grow, front + grow
-
-    def side(y_rear, y_front, x):
-        return y_rear + (y_front - y_rear) * (x - (XM - 70)) / 140.0
-
-    left = lambda x: side(lr, lf, x) - grow
-    right = lambda x: side(rr, rf, x) + grow
-    return [to_model(rear, left(rear)), to_model(front, left(front)),
-            to_model(front, right(front)), to_model(rear, right(rear))]
-
-
 def section_face(row, grow=0.0):
-    z = row[0]
-    pts = [(x, y, z) for x, y in section_points(row, grow)]
-    wire = bd.FilletPolyline(*pts, radius=CORNER_RADIUS + max(grow, 0.0), close=True)
-    return bd.Face(wire)
+    return bg.section_face(row, grow, radius=CORNER_RADIUS + max(grow, 0.0))
 
 
 def loft_sections(rows, grow=0.0):
