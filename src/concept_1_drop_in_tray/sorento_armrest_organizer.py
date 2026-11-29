@@ -1,0 +1,453 @@
+"""Concept 1 (after `Sorento_Arm_Rest_*.jpg`): centre-armrest organizer tray for the
+Kia Sorento 2026, India spec (MQ4 facelift, RHD).
+
+Frame (mm, +Z up, tray floor on Z = 0, printed as modelled):
+  -X  front of the car (dashboard end, latch notch)     +X  rear of the car
+  +Y  the car's right-hand side = driver's side in an RHD car
+
+The outer numbers default to an aftermarket MQ4 tray listing (11.34 x 8.31 x 2.8 in).
+They are not measured in the car: print `fit_test_ring` first and tune the params.
+
+Process: FDM. Tray in PETG/ASA/ABS, mats in TPU 95A.
+Check: cad model dfm "$ID" --process printing --technology fdm
+"""
+
+import math
+
+import build123d as bd
+from cad import model
+
+# ---------------------------------------------------------------- parameters
+FLANGE_LENGTH = model.param("flange_length", 288.0, min=200, max=340, unit="mm")
+FLANGE_WIDTH = model.param("flange_width", 211.0, min=150, max=260, unit="mm")
+TOTAL_HEIGHT = model.param("total_height", 71.0, min=30, max=120, unit="mm")
+FLANGE_OVERHANG = model.param("flange_overhang", 7.5, min=2, max=15, unit="mm")
+FLANGE_THICKNESS = model.param("flange_thickness", 3.0, min=1.6, max=6, unit="mm")
+WALL_THICKNESS = model.param("wall_thickness", 2.4, min=1.2, max=4, unit="mm")
+FLOOR_THICKNESS = model.param("floor_thickness", 2.6, min=1.2, max=5, unit="mm")
+DRAFT_ANGLE_DEG = model.param("draft_angle", 4.5, min=0, max=10, unit="deg")
+OUTER_CORNER_RADIUS = model.param("outer_corner_radius", 14.0, min=8, max=30, unit="mm")
+MIRROR_FOR_RHD = model.param("mirror_for_rhd", 1, min=0, max=1)          # 1 = RHD, 0 = LHD
+INCLUDE_COIN_HOLDER = model.param("include_coin_holder", 1, min=0, max=1)
+MAT_CLEARANCE = model.param("mat_clearance", 0.5, min=0.2, max=1.5, unit="mm")
+MAT_THICKNESS = model.param("mat_thickness", 1.6, min=1.0, max=3.0, unit="mm")
+
+# Layout
+FRONT_BAY_LENGTH = model.param("front_bay_length", 62.0, min=30, max=100, unit="mm")
+SIDE_CHANNEL_WIDTH = model.param("side_channel_width", 42.0, min=30, max=70, unit="mm")
+TROUGH_LENGTH = model.param("trough_length", 104.0, min=60, max=140, unit="mm")
+DIVIDER_THICKNESS = model.param("divider_thickness", 2.4, min=1.2, max=4, unit="mm")
+DIVIDER_DROP = model.param("divider_drop", 3.0, min=0, max=10, unit="mm")
+INTERNAL_FILLET = model.param("internal_fillet", 3.0, min=1, max=5, unit="mm")
+FIT_RING_HEIGHT = model.param("fit_ring_height", 4.0, min=2, max=20, unit="mm")
+
+# Features (fixed by the request; edit here if needed)
+RIM_FILLET = 1.2
+DIVIDER_TOP_FILLET = 1.0
+NOTCH_WIDTH, NOTCH_DEPTH, NOTCH_RADIUS = 36.0, 12.0, 4.0
+RELIEF_WIDTH, RELIEF_DEPTH, RELIEF_HEIGHT, RELIEF_X = 35.0, 4.0, 18.0, 0.0
+RELIEF_FILLET = 2.0
+KEYHOLE_SLOT = (22.0, 9.0)          # stadium length, width
+KEYHOLE_HOLE = 13.0                 # circle diameter at the slot's centre
+KEYHOLE_INSET = (24.0, 24.0)        # from the main bay's rear wall, outer wall
+COIN_SLOTS = (23.0, 25.5, 28.0)     # Rs 5, Rs 10, Rs 20 coin diameters
+COIN_CLEARANCE = 0.8
+COIN_RING_HEIGHT = 16.0
+COIN_OPENING = 0.6                  # mouth chord as a fraction of the slot diameter
+SCOOP_RADIUS = 10.0
+TREAD_HEIGHT, TREAD_RIB, TREAD_PITCH, TREAD_ANGLE, TREAD_MARGIN = 0.5, 1.4, 6.0, 25.0, 1.5
+TREAD_COLUMN = 40.0                 # width of one chevron of the zigzag tread
+
+TRAY_COLOR = "#2B2D30"
+MAT_COLOR = "#1A1A1A"
+
+# ---------------------------------------------------------------- derived numbers
+TAN = math.tan(math.radians(DRAFT_ANGLE_DEG))
+Z_FLANGE = TOTAL_HEIGHT - FLANGE_THICKNESS          # flange underside at its outer edge
+Z_CHAMFER = Z_FLANGE - FLANGE_OVERHANG              # 45 deg chamfer starts here (tub top)
+TUB_L = FLANGE_LENGTH - 2 * FLANGE_OVERHANG
+TUB_W = FLANGE_WIDTH - 2 * FLANGE_OVERHANG
+Z_DIV = TOTAL_HEIGHT - DIVIDER_DROP                 # divider tops
+SIDE = 1.0 if MIRROR_FOR_RHD else -1.0              # side channel on the driver's side
+BIG = 400.0
+
+
+def out_off(z):
+    """Outward offset of the drafted tub wall at height z, from the tub top."""
+    return (z - Z_CHAMFER) * TAN
+
+
+def inner_half(z):
+    """Half length and half width of the cavity at height z."""
+    d = out_off(z) - WALL_THICKNESS
+    return TUB_L / 2 + d, TUB_W / 2 + d
+
+
+def rrect(length, width, radius, z):
+    face = bd.RectangleRounded(length, width, radius).face()
+    return bd.Pos(0, 0, z) * face
+
+
+def outer_section(z, extra=0.0):
+    d = out_off(z) + extra
+    return rrect(TUB_L + 2 * d, TUB_W + 2 * d, OUTER_CORNER_RADIUS + d, z)
+
+
+def inner_section(z):
+    d = out_off(z) - WALL_THICKNESS
+    return rrect(TUB_L + 2 * d, TUB_W + 2 * d, OUTER_CORNER_RADIUS + d, z)
+
+
+def cavity(z0, z1):
+    return bd.loft([inner_section(z0), inner_section(z1)], ruled=True)
+
+
+# Layout at floor level (the dividers stand vertical; the walls lean out above them)
+X_FRONT_IN, Y_SIDE_IN = inner_half(FLOOR_THICKNESS)
+X_FRONT_IN = -X_FRONT_IN
+T2 = DIVIDER_THICKNESS / 2
+X_DIV1 = X_FRONT_IN + FRONT_BAY_LENGTH + T2                       # front transverse divider
+Y_DIV2 = SIDE * (Y_SIDE_IN - SIDE_CHANNEL_WIDTH - T2)             # side channel divider
+X_DIV3 = X_DIV1 + T2 + TROUGH_LENGTH + T2                         # trough | coins divider
+
+
+def toward_wall(y_from, sign):
+    """A y range from y_from out past the wall on the `sign` side."""
+    return tuple(sorted((y_from, sign * BIG)))
+
+
+# Each bay as an x range and a y range (open ends run into the wall)
+CHANNEL_Y = toward_wall(Y_DIV2 + SIDE * T2, SIDE)
+BAYS = {
+    "front_bay": ((-BIG, X_DIV1 - T2), (-BIG, BIG)),
+    "main_bay": ((X_DIV1 + T2, BIG), toward_wall(Y_DIV2 - SIDE * T2, -SIDE)),
+    "trough": ((X_DIV1 + T2, X_DIV3 - T2), CHANNEL_Y),
+    "coin_bay": ((X_DIV3 + T2, BIG), CHANNEL_Y),
+}
+
+# Side-wall reliefs (one per long wall, mirrored) and the bosses that carry them inside
+Y_OUT_FLOOR = TUB_W / 2 + out_off(0.0)
+Y_RELIEF = Y_OUT_FLOOR - RELIEF_DEPTH               # relief floor, measured at the tray bottom
+Y_BOSS = Y_RELIEF - WALL_THICKNESS                  # boss face inside the tray
+Z_RELIEF_KNEE = RELIEF_HEIGHT - RELIEF_DEPTH        # relief ceiling rises at 45 deg from here
+Z_BOSS_KNEE = Z_RELIEF_KNEE - WALL_THICKNESS + WALL_THICKNESS * math.sqrt(2)
+
+# Keyhole centre: rear-outer corner of the main bay (outer = away from the channel)
+X_IN_FLOOR, Y_IN_FLOOR = inner_half(FLOOR_THICKNESS)
+KEYHOLE_XY = (X_IN_FLOOR - KEYHOLE_INSET[0], -SIDE * (Y_IN_FLOOR - KEYHOLE_INSET[1]))
+
+
+# ---------------------------------------------------------------- helpers
+def box_between(x, y, z):
+    return bd.Pos((x[0] + x[1]) / 2, (y[0] + y[1]) / 2, (z[0] + z[1]) / 2) * bd.Box(
+        x[1] - x[0], y[1] - y[0], z[1] - z[0])
+
+
+def yz_prism(points, x0, x1):
+    """A prism of a polygon drawn in (y, z), running from x0 to x1."""
+    wire = bd.Wire.make_polygon([bd.Vector(x0, y, z) for y, z in points], close=True)
+    return bd.extrude(bd.Face(wire), amount=x1 - x0, dir=(1, 0, 0))
+
+
+def boss_solids():
+    """Material inside the tray behind each side-wall relief."""
+    far = Y_OUT_FLOOR + 20
+    pts = [(Y_BOSS, -1.0), (far, -1.0), (far, Z_BOSS_KNEE + far - Y_BOSS), (Y_BOSS, Z_BOSS_KNEE)]
+    half = RELIEF_WIDTH / 2 + WALL_THICKNESS
+    right = yz_prism(pts, RELIEF_X - half, RELIEF_X + half)
+    return [right, bd.mirror(right, bd.Plane.XZ)]
+
+
+def relief_tools():
+    far = Y_OUT_FLOOR + 20
+    pts = [(Y_RELIEF, -1.0), (far, -1.0), (far, Z_RELIEF_KNEE + far - Y_RELIEF),
+           (Y_RELIEF, Z_RELIEF_KNEE)]
+    tool = yz_prism(pts, RELIEF_X - RELIEF_WIDTH / 2, RELIEF_X + RELIEF_WIDTH / 2)
+    round_these = [e for e in tool.edges()
+                   if e.center().Z > -0.5 and e.center().Y < far - 0.5]
+    tool = tool.fillet(RELIEF_FILLET, round_these)
+    return [tool, bd.mirror(tool, bd.Plane.XZ)]
+
+
+def edge_faces(shape):
+    """Map each edge (by native handle) to the faces that share it."""
+    table = {}
+    for f in shape.faces():
+        for e in f.edges():
+            table.setdefault(e, []).append(f)
+    return table
+
+
+def is_tangent(edge, faces):
+    if len(faces) != 2:
+        return False
+    p = edge.center()
+    n0, n1 = faces[0].normal_at(p), faces[1].normal_at(p)
+    return abs(n0.dot(n1)) > 0.999
+
+
+def is_concave(solid, edge, faces):
+    """A re-entrant edge of `solid`: stepping off it along n0 - n1 lands inside the solid."""
+    p = edge.center()
+    n0, n1 = faces[0].normal_at(p), faces[1].normal_at(p)
+    return solid.is_inside(p + (n0 - n1) * 0.05)
+
+
+def pocket(name):
+    """The air of one bay from the floor to the divider tops, its floor and corners rounded."""
+    xr, yr = BAYS[name]
+    air = cavity(FLOOR_THICKNESS, Z_DIV) & box_between(xr, yr, (FLOOR_THICKNESS - 1, Z_DIV + 1))
+    air = air - boss_solids()
+    air = air.solids()[0]
+    table = edge_faces(air)
+    # round the bay's inside corners (convex edges of the air); the bosses' outside
+    # corners (concave edges of the air) stay sharp: their 4 mm sides cannot take both
+    rounds = [e for e, fs in table.items()
+              if e.bounding_box().min.Z < Z_DIV - 1e-3 and not is_tangent(e, fs)
+              and not is_concave(air, e, fs)]
+    return air.fillet(INTERNAL_FILLET, rounds)
+
+
+def stadium(length, width):
+    return bd.SlotOverall(length, width).face()
+
+
+def keyhole_face(grow=0.0):
+    slot = stadium(KEYHOLE_SLOT[0] + 2 * grow, KEYHOLE_SLOT[1] + 2 * grow)
+    hole = bd.Circle(KEYHOLE_HOLE / 2 + grow).face()
+    return bd.Pos(*KEYHOLE_XY) * (slot + hole).faces()[0]
+
+
+def mid_wall(z0, z1):
+    """The tray's outline through the middle of its wall: clips what is fused to the wall."""
+    def section(z):
+        d = out_off(z) - WALL_THICKNESS / 2
+        return rrect(TUB_L + 2 * d, TUB_W + 2 * d, OUTER_CORNER_RADIUS + d, z)
+    return bd.loft([section(z0), section(z1)], ruled=True)
+
+
+def coin_rings():
+    """C-shaped coin tubes in a row along the channel's outer wall, mouths facing inward.
+
+    A backing block fills behind the rings up to the drafted walls, so no wedge-shaped
+    slot opens between a round ring and a leaning wall.
+    """
+    x0, x1 = BAYS["coin_bay"][0][0], X_IN_FLOOR
+    radii = [(d + COIN_CLEARANCE) / 2 for d in COIN_SLOTS]
+    w = WALL_THICKNESS
+    span = 2 * sum(radii) + (len(radii) + 1) * w
+    z0, z1 = FLOOR_THICKNESS - 0.3, FLOOR_THICKNESS + COIN_RING_HEIGHT
+    up = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
+    x = (x0 + x1) / 2 - span / 2 + w                                  # left edge of first slot
+    centres, outers = [], []
+    for r in radii:
+        cx, cy = x + r, SIDE * (Y_IN_FLOOR - (r + w) + 0.2)
+        centres.append((cx, cy, r))
+        outers.append(bd.Pos(cx, cy, z0) * bd.Cylinder(r + w, z1 - z0, align=up))
+        x = cx + r + w
+    y_back = min(abs(cy) for _, cy, _ in centres)
+    blocks = [box_between((X_DIV3, X_IN_FLOOR + 5), toward_wall(SIDE * y_back, SIDE), (z0, z1))]
+    # square the end rings' front corners into the cross divider and the rear wall
+    for (cx, cy, r), xs in ((centres[0], (X_DIV3, centres[0][0])),
+                            (centres[-1], (centres[-1][0], X_IN_FLOOR + 5))):
+        blocks.append(box_between(xs, tuple(sorted((cy, cy - SIDE * (r + w)))), (z0, z1)))
+    holder = outers[0]
+    for piece in outers[1:] + blocks:                 # one by one: a Compound fuse leaves
+        holder = holder + piece                       # overlapping solids unmerged
+    holder = holder & mid_wall(z0, z1)
+    bores, mouths = [], []
+    for cx, cy, r in centres:
+        bores.append(bd.Pos(cx, cy, z0 - 1) * bd.Cylinder(r, z1 - z0 + 2, align=up))
+        mouth = COIN_OPENING * 2 * r
+        mouths.append(box_between((cx - mouth / 2, cx + mouth / 2),
+                                  toward_wall(cy, -SIDE), (z0 - 1, z1 + 1)))
+    holder = holder - bores - mouths
+    assert len(holder.solids()) == 1, f"coin holder is {len(holder.solids())} solids"
+    return holder.solids()[0]
+
+
+def outer_body():
+    flange = bd.Pos(0, 0, Z_FLANGE) * bd.RectangleRounded(
+        FLANGE_LENGTH, FLANGE_WIDTH, OUTER_CORNER_RADIUS + FLANGE_OVERHANG).face()
+    sections = [outer_section(0.0), outer_section(Z_CHAMFER), flange,
+                bd.Pos(0, 0, FLANGE_THICKNESS) * flange]
+    return bd.loft(sections, ruled=True)
+
+
+def notch_tool():
+    x0 = -FLANGE_LENGTH / 2 - 5
+    x1 = -inner_half(TOTAL_HEIGHT)[0] + 6
+    tool = box_between((x0, x1), (-NOTCH_WIDTH / 2, NOTCH_WIDTH / 2),
+                       (TOTAL_HEIGHT - NOTCH_DEPTH, TOTAL_HEIGHT + 5))
+    bottom = tool.edges().filter_by(bd.Axis.X).group_by(bd.Axis.Z)[0]
+    return tool.fillet(NOTCH_RADIUS, bottom)
+
+
+def fillet_rim(shape):
+    top = shape.faces().filter_by(bd.Axis.Z).group_by(bd.Axis.Z)[-1]
+    edges = [e for f in top for e in f.edges()]
+    return shape.fillet(RIM_FILLET, edges)
+
+
+def tray_shell():
+    """Outer body minus the whole cavity: walls, floor, flange, notch, rim fillet."""
+    body = outer_body() - cavity(FLOOR_THICKNESS, TOTAL_HEIGHT + 2) - notch_tool()
+    return fillet_rim(body.solids()[0])
+
+
+# ---------------------------------------------------------------- mats
+def bay_floor_face(name):
+    xr, yr = BAYS[name]
+    hl, hw = inner_half(FLOOR_THICKNESS)
+    region = rrect(2 * hl, 2 * hw, OUTER_CORNER_RADIUS + out_off(FLOOR_THICKNESS) - WALL_THICKNESS, 0)
+    rect = bd.Pos((xr[0] + xr[1]) / 2, (yr[0] + yr[1]) / 2) * bd.Rectangle(
+        xr[1] - xr[0], yr[1] - yr[0]).face()
+    face = region & rect
+    half = RELIEF_WIDTH / 2 + WALL_THICKNESS
+    for s in (1, -1):
+        y0, y1 = (Y_BOSS, BIG) if s > 0 else (-BIG, -Y_BOSS)
+        face = face - (bd.Pos(RELIEF_X, (y0 + y1) / 2) * bd.Rectangle(2 * half, y1 - y0).face())
+    return face.faces()[0]
+
+
+def mat(name, label, keyhole=False):
+    """A TPU floor mat: 45 deg edge chamfer that clears the R3 floor fillet, chevron tread."""
+    floor = bay_floor_face(name)
+    bottom_in = INTERNAL_FILLET + MAT_CLEARANCE
+    top_in = bottom_in - MAT_THICKNESS
+    low = bd.offset(floor, -bottom_in, kind=bd.Kind.INTERSECTION).faces()[0]
+    high = bd.Pos(0, 0, MAT_THICKNESS) * bd.offset(floor, -top_in, kind=bd.Kind.INTERSECTION).faces()[0]
+    base = bd.loft([low, high], ruled=True)
+
+    # chevron tread, clipped inside the top outline
+    clip_face = bd.offset(floor, -(top_in + TREAD_MARGIN), kind=bd.Kind.INTERSECTION).faces()[0]
+    # zigzag rows across the width (chevron columns about TREAD_COLUMN wide); only whole
+    # rows, so no rib is cut off at a shallow angle at the front and rear edges
+    bb = clip_face.bounding_box()
+    n = max(1, round(bb.size.Y / TREAD_COLUMN))
+    half_w = bb.size.Y / (2 * n)
+    s = half_w * math.tan(math.radians(TREAD_ANGLE))
+    d = TREAD_RIB
+    ys = [bb.min.Y + k * half_w for k in range(2 * n + 1)]
+    ribs = []
+    rows = int((bb.size.X - s - d) // TREAD_PITCH) + 1
+    x_start = bb.min.X + (bb.size.X - s - d - (rows - 1) * TREAD_PITCH) / 2
+    for i in range(rows):
+        x0 = x_start + i * TREAD_PITCH
+        front = [(x0 + (s if k % 2 == 0 else 0.0), y) for k, y in enumerate(ys)]
+        back = [(x + d, y) for x, y in reversed(front)]
+        wire = bd.Wire.make_polygon([bd.Vector(x, y, MAT_THICKNESS) for x, y in front + back],
+                                    close=True)
+        ribs.append(bd.extrude(bd.Face(wire), amount=TREAD_HEIGHT, dir=(0, 0, 1)))
+    clip = bd.extrude(bd.Pos(0, 0, MAT_THICKNESS) * clip_face, amount=TREAD_HEIGHT, dir=(0, 0, 1))
+    tread = bd.Compound(ribs) & clip
+    part = base + tread
+
+    if keyhole:
+        hole = bd.extrude(bd.Pos(0, 0, -1) * keyhole_face(MAT_CLEARANCE), amount=10, dir=(0, 0, 1))
+        part = part - hole
+    part = part.solids()[0] if len(part.solids()) == 1 else part
+    from bd_materials import plastics
+    part.material = plastics.tpu()
+    part.color = MAT_COLOR
+    part.label = label
+    return part
+
+
+# ---------------------------------------------------------------- models
+@model
+def armrest_tray():
+    # the core: everything below the divider tops that is not a bay (dividers, bosses,
+    # the R3 floor fillets), rounded on its own: OCCT will not round the divider tops
+    # once the core is fused to the shell
+    core = cavity(FLOOR_THICKNESS - 0.01, Z_DIV) - [pocket(n) for n in BAYS]
+
+    # finger scoop in the side divider, over the middle of the trough
+    x_scoop = (X_DIV1 + X_DIV3) / 2
+    scoop = bd.Pos(x_scoop, Y_DIV2, Z_DIV) * bd.Rot(90, 0, 0) * bd.Cylinder(SCOOP_RADIUS, 4 * T2 + 2)
+    core = (core - scoop).solids()[0]
+
+    # R1 on the divider tops and the scoop; not where a top meets the drafted outer wall
+    def is_wall(face):
+        return face.geom_type == bd.GeomType.CONE or (
+            face.geom_type == bd.GeomType.PLANE and abs(face.normal_at(face.center()).Z) > 1e-3)
+
+    table = edge_faces(core)
+    rounds = []
+    for f in core.faces():
+        c = f.center()
+        top = f.geom_type == bd.GeomType.PLANE and abs(c.Z - Z_DIV) < 1e-3 and f.normal_at(c).Z > 0.999
+        scoop_face = (f.geom_type == bd.GeomType.CYLINDER
+                      and abs(f.bounding_box().max.Z - Z_DIV) < 1e-3
+                      and abs(f.bounding_box().size.Z - SCOOP_RADIUS) < 0.1)
+        if top or scoop_face:
+            for e in f.edges():
+                others = [g for g in table[e] if g != f]
+                if others and not any(is_wall(g) for g in others):
+                    rounds.append(e)
+    rounds = list(dict.fromkeys(rounds))
+    core = core.fillet(DIVIDER_TOP_FILLET, rounds)
+    body = tray_shell() + core
+
+    # side-wall reliefs from outside
+    body = body - relief_tools()
+
+    if INCLUDE_COIN_HOLDER:
+        body = body + coin_rings()
+
+    # USB keyhole through the floor of the main bay
+    body = body - bd.extrude(bd.Pos(0, 0, -1) * keyhole_face(), amount=FLOOR_THICKNESS + 2,
+                             dir=(0, 0, 1))
+
+    assert len(body.solids()) == 1, f"tray is {len(body.solids())} solids"
+    body = body.solids()[0]
+    size = body.bounding_box().size
+    assert abs(size.X - FLANGE_LENGTH) < 0.01 and abs(size.Y - FLANGE_WIDTH) < 0.01 \
+        and abs(size.Z - TOTAL_HEIGHT) < 0.01, f"tray bounds {size}"
+
+    from bd_materials import plastics
+    from bd_materials.processes import fdm
+    body.material = plastics.petg(process=fdm(layer_height_mm=0.2))
+    body.color = TRAY_COLOR
+    body.label = "armrest_tray"
+    return body
+
+
+@model
+def fit_test_ring():
+    shell = tray_shell()
+    z0 = TOTAL_HEIGHT - FIT_RING_HEIGHT
+    ring = shell & box_between((-BIG, BIG), (-BIG, BIG), (z0, TOTAL_HEIGHT + 1))
+    ring = bd.Pos(0, 0, -z0) * ring
+    ring = ring.solids()[0] if len(ring.solids()) == 1 else ring
+    from bd_materials import plastics
+    from bd_materials.processes import fdm
+    ring.material = plastics.petg(process=fdm(layer_height_mm=0.2))
+    ring.color = TRAY_COLOR
+    ring.label = "fit_test_ring"
+    return ring
+
+
+@model
+def tpu_liner_mats():
+    """The three mats as they lie in the tray, dropped to Z = 0 to print as one plate."""
+    mats = [mat("front_bay", "mat_front_bay"),
+            mat("main_bay", "mat_main_bay", keyhole=True),
+            mat("trough", "mat_trough")]
+    return bd.Compound(children=mats, label="tpu_liner_mats")
+
+
+@model
+def sorento_organizer_assembly():
+    tray = armrest_tray().shape
+    tray.label = "armrest_tray"
+    mats = bd.Pos(0, 0, FLOOR_THICKNESS) * tpu_liner_mats().shape
+    mats.label = "tpu_liner_mats"
+    return bd.Compound(children=[tray, mats], label="sorento_organizer_assembly")
+
+
+if __name__ == "__main__":
+    fit_test_ring()
+    armrest_tray()
+    tpu_liner_mats()
+    sorento_organizer_assembly()
