@@ -1,6 +1,16 @@
 # Kia Sorento (India, 2026) — centre armrest bin: reference measurements
 
-Research done 2026-11-26. **No source publishes the interior dimensions of the armrest bin.** That includes Kia India, Kia's global parts and owner's-manual sites, forums, and free 3D-model sites. Everything below is either confirmed context or an indirect bound. Treat the bounds as a sanity check for a tape-measure session, not as design numbers.
+Research done 2026-11-26. **No source publishes the interior dimensions of the armrest bin.** That includes Kia India, Kia's global parts and owner's-manual sites, forums, and free 3D-model sites. Sections 1–3 are confirmed context or indirect bounds.
+
+On 2026-11-29 the bin was scanned five times in the car with an iPhone 17 Pro Max (section 6):
+
+- once with TrueDepth;
+- twice with LiDAR, as fused meshes;
+- twice with LiDAR, as raw depth frames.
+
+Section 5 holds the cavity sizes taken from those scans; they replace the estimates in section 3. The shape comes from the TrueDepth scan, and each size is the median of the scans that measure it reliably. Four of the five lie within about 2.5 mm of the median, and the fifth reads 2–4 mm longer, so expect about ±2 mm on the numbers. They are still not tape measurements: check one length and one width with a rule before printing a final part.
+
+A 3D model of the cavity built from these numbers is in `src/reference_bin_cavity/` (section 7).
 
 ## 1. Which car this is
 
@@ -19,7 +29,9 @@ Because the cabin is shared with the global MQ4 facelift, aftermarket parts list
 - **Lid**: single-piece padded lid, wide enough for driver and passenger elbows ([photo 37](https://www.team-bhp.com/forum/attachments/official-new-car-reviews/2922710d1790830064-kia-sorento-review-2026_kia_sorento_interior_37.jpg)).
 - **Bin**: deep, roughly rectangular, slightly tapered walls, felt-lined floor ([photo 38](https://www.team-bhp.com/forum/attachments/official-new-car-reviews/2922711d1790830064-kia-sorento-review-2026_kia_sorento_interior_38.jpg)).
 - **Factory upper tray**: a removable shallow tray with a ribbed rubber mat. It sits at the top of the bin on ledges along the side walls and covers about half the opening's length. The other half stays open to the full depth.
-- Implication for the design: an organizer can either **replace the factory tray** (same ledges, full length or split) or be a **drop-in insert** that sits on the bin floor below/around it. The ledge height and width are the key unknowns.
+- Implication for the design: an organizer can either **replace the factory tray** (same ledges, full length or split) or be a **drop-in insert** that sits on the bin floor below/around it. The scans found no ledges (next bullet), so what the factory tray actually rests on is still unknown.
+- **The scans (section 6) do not confirm the side ledges.** All five were taken with the factory tray removed. Both side walls run smooth and straight from floor to rim, with no step of 2 mm or more. Photos taken during the scans show a row of slots along the top of the **front and rear** walls. The factory tray probably locates in those slots. The bin is also much deeper than "deep" suggested: 194 mm.
+- **The lid hinges at the rear.** In the TrueDepth scan the open lid stands up behind the rear rim.
 
 ## 3. Indirect size bounds (third-party, unverified)
 
@@ -31,22 +43,16 @@ Because the cabin is shared with the global MQ4 facelift, aftermarket parts list
 | Armrest **lid covers** for MQ4 (Amazon) | Outside of the padded lid | 32–35 cm × 17–22 cm (e.g. 33 × 21 cm) | The bin opening must be smaller than the lid. |
 | Aftermarket MQ4 armrest tray listing (photos saved as `references/Sorento_Arm_Rest_*.jpg`; URL not recorded) | One-piece drop-in tray, flange on the rim | 11.34" × 8.31" × 2.8" (≈ 288 × 211 × 71 mm) | **The outer size all three designs use** (`flange_length`, `flange_width`). Probably the tray itself, not its packaging, but unverified. |
 
-**Working envelope until measured** (estimate, derived from the rows above):
+The rows above are kept only as a record of where the designs' numbers came from. The working envelope previously derived from them has been dropped: section 5 replaces it.
 
-- Bin opening: smaller than ≈ 330 × 210 mm. The aftermarket tray footprint suggests ≈ 280–300 × 160–180 mm.
-- Factory tray depth: ≈ 20–30 mm.
-- Total bin depth: unknown. Team-BHP calls it "deep"; the photo suggests well over 100 mm.
-
-Do **not** print to these numbers.
-
-**Conflict with the designs.** All three designs use a 211 mm wide flange (from the tray listing above). With the default 7.5 mm `flange_overhang`, the tub top is 273 × 196 mm. That tub is wider than the 160–180 mm opening the CDEFG tray suggests. The flange is also about as wide as a typical lid cover (≈ 210 mm), so it may not fit under the closed lid. Check the width first: print a `fit_test_ring`, then measure items 2 and 8 below.
+**Conflict with the designs (now confirmed by the scans).** All three designs use the 288 × 211 mm lip from the tray listing above. With the default 7.5 mm `flange_overhang`, the tub top is 273 × 196 mm. Just below the rounded rim edge, the scanned opening is 245 mm long and 182–189 mm wide (section 5). The tub is therefore ≈ 20–30 mm too long to enter the bin, and too wide at the rear end. The 288 × 211 mm figure probably describes another bin or packaging, not this car's opening. The lid is also still unchecked: the flange may not fit under it (item 8).
 
 ## 4. Measure-in-car checklist (needed before printing a final part)
 
 Use calipers or a steel rule. Record in mm, with the car on level ground.
 
 1. Opening length (front → rear) at the rim, and again 20 mm below the rim (wall taper).
-2. Opening width (left → right) at front and rear ends (bins often taper toward the front).
+2. Opening width (left → right) at front and rear ends (this bin is wider at the front).
 3. Total depth to the felt floor, at front, centre and rear.
 4. Floor length and width (taper from the opening).
 5. Side ledges: height below the rim, ledge width, ledge length, and any notches or stops.
@@ -58,21 +64,138 @@ Use calipers or a steel rule. Record in mm, with the car on level ground.
 
 A cheap shortcut is a cardboard mock-up of the opening, trimmed until it drops in. Then trace it, scan it, and scale it.
 
-## 5. Measured (fill in from the car)
+The scans (section 5) have since covered items 1–5, 7 and 9. Still needed in the car: items 6 and 8, plus a tape check of items 1 and 2.
 
-Numbers refer to the checklist above. Parameters are the `model.param` names in the design scripts (c1 = `concept_1_drop_in_tray`, c2 = `concept_2_cantilever`, c3 = `concept_3_bento`). Once this table is filled in, section 3's estimates can go.
+## 5. Measured
+
+Numbers refer to the checklist above. Parameters are the `model.param` names in the design scripts (c1 = `concept_1_drop_in_tray`, c2 = `concept_2_cantilever`, c3 = `concept_3_bento`).
+
+Values marked *scan* come from the 2026-11-29 scans (section 6). They are the five-scan consensus the cavity model is built to (section 7). They are inner surfaces, with heights measured from the felt floor. **Rim** means the side-wall tops, 194 mm above the felt. The top ≈ 15 mm of every wall flares out into a rounded rim edge. The **throat** is the section just below that edge, 175 mm above the felt: it is the narrowest opening a part hanging from the rim has to pass. "Rear end" and "front end" widths are measured 70 mm either side of mid-length. Left and right are the car's; right is the driver's side (RHD).
 
 | # | Measurement | Value (mm) | Sets |
 |---|---|---|---|
-| 1 | Opening length at rim / 20 mm below | | Tub top length = `flange_length` − 2 × `flange_overhang` must pass through it (default 273) |
-| 2 | Opening width, front / rear | | Tub top width = `flange_width` − 2 × `flange_overhang` (default 196) |
-| 3 | Depth to felt floor, front / centre / rear | | c1 `total_height` (71), c2 `lower_tray_height` + `upper_tray_height` (48 + 24), c3 `tray_depth` (65) |
-| 4 | Floor length × width | | `draft_angle` (c1 4.5°, c2 4.0°, c3 3.5°), together with items 1–3 |
-| 5 | Side ledges: height below rim, width, length | | Not modelled yet; decides whether an organizer can rest on the factory-tray ledges |
-| 6 | Factory tray L × W × H, wall, tabs | | Reference only |
-| 7 | Corner radius at rim / floor | | c1 `outer_corner_radius` (14), c2/c3 `corner_radius` (14 / 13) |
-| 8 | Lid clearance above rim; hinge/latch intrusion, hinge end | | `flange_thickness` (c1 3.0) and whether the flange fits under the lid at all |
-| 9 | Obstructions (USB, drain holes, latch catch, felt) | | Notches and cut-outs, not modelled yet |
+| 1 | Opening length at rim / 20 mm below | *scan* ≈ 262 at the top of the rim edge / 245 at the throat (z = 175). Four scans are within 1 mm of 245 at the throat; the fifth reads 2.6 mm longer (section 6). | Tub top length = `flange_length` − 2 × `flange_overhang` must pass through it (default 273, **too long**) |
+| 2 | Opening width, front / rear | *scan* throat 189 / 182 (mid-length 186); top of rim edge ≈ 199 / 194. Wider toward the front, mostly because the driver-side wall angles out ≈ 2–3° in plan. TrueDepth shows the passenger-side wall straight, but the 11 mm LiDAR mesh shows it angling out ≈ 1.5° too (section 6). The model follows TrueDepth. | Tub top width = `flange_width` − 2 × `flange_overhang` (default 196, **too wide**) |
+| 3 | Depth to felt floor, front / centre / rear | *scan* 196 (top of the front lip) / 194 (side-wall tops) / ≈ 200 (where the rear wall turns into the sloping rear trim). TrueDepth only: the LiDAR scans smooth the rim. The floor is flat. The car stood within 0.5–1.3° of level across the scans. | c1 `total_height` (71), c2 `lower_tray_height` + `upper_tray_height` (48 + 24), c3 `tray_depth` (65) |
+| 4 | Floor length × width | *scan* 174 × 175 (rear end) to 180 (front end). Wall drafts (range over the scans): **rear 17.2°** (16.3–17.3), front ≈ 5° (4.5–7.6), left ≈ 2° (1.7–2.9; the model keeps TrueDepth's ≈ 1.7°), right ≈ 1° (0.5–1.2). | `draft_angle` (c1 4.5°, c2 4.0°, c3 3.5°), together with items 1–3 |
+| 5 | Side ledges: height below rim, width, length | *scan* none of 2 mm or more on either side wall. A row of slots runs along the top of the front and rear walls (photos only). | Not modelled yet; decides whether an organizer can rest on the factory-tray ledges |
+| 6 | Factory tray L × W × H, wall, tabs | Not in scan (tray removed) | Reference only |
+| 7 | Corner radius at rim / floor | *scan* plan corners ≈ 3 (2–5); floor-to-wall fillet ≈ 3 (TrueDepth; the LiDAR scans round them to 10–20) | c1 `outer_corner_radius` (14), c2/c3 `corner_radius` (14 / 13) |
+| 8 | Lid clearance above rim; hinge/latch intrusion, hinge end | *scan* the hinge is at the **rear** end. Clearance under the closed lid is not measured (lid open in every scan). | `flange_thickness` (c1 3.0) and whether the flange fits under the lid at all |
+| 9 | Obstructions (USB, drain holes, latch catch, felt) | *scan* nothing of 2–3 mm or more inside the bin. The felt mat adds no measurable thickness. | Notches and cut-outs, not modelled yet |
+
+**Cavity at the designs' depths.** 65–72 mm below the rim (122–129 mm above the felt), the cavity is ≈ 223–226 mm long and ≈ 178 (rear end) to 186 (front end) mm wide. The rear wall leans out 17.2°, so it costs ≈ 22 mm of length over those 72 mm. A tub with a 3.5–4.5° draft that matches the rim length will hit it. The whole bin is 194 mm deep, so the designs use only its top third. A drop-in insert standing on the floor could be up to ≈ 190 mm tall, less whatever clearance the lid needs. Every wall leans outward going up, so anything that fits the cavity can be lowered straight in.
+
+## 6. Scans (2026-11-29)
+
+All five scans were made with the iPhone app "3D Scanner App" (v2.6) on an iPhone 17 Pro Max, with the factory tray removed and the lid open. Each folder holds one `<timestamp>/` capture; the app title is in quotes.
+
+| Scan | Folder ("title") | Data used | Quality | Used for |
+|---|---|---|---|---|
+| TrueDepth | `ArmRestScan_4/2026_11_29_18_25_09/` ("ArmRest_3") | 627 depth maps (`depth_*.exr`, 640 × 360, metres, 0.12–0.8 m away), with the app's optimized poses for 75 of them | ≈ 1.4 mm noise per point; corners resolved to ≈ 2 mm | Shape, corners, rim edge, lengths, widths, drafts |
+| LiDAR mesh, 5 mm | `ArmRestScan_5/2026_11_29_18_35_15/` ("ArmRest_4") | `export_refined.obj` | Smooth; corners and rim edge rounded to ≈ 10 mm | Lengths, widths and drafts below 170 mm |
+| LiDAR mesh, 11 mm | `ArmRestScan_2/2026_11_29_18_17_07/` ("ArmRest_1") | `export_refined.obj` (9.4k vertices), sampled at 1 point per mm² | Corners and rim edge rounded to ≈ 20 mm | Lengths, widths and drafts below 170 mm |
+| LiDAR raw depth | `ArmRestScan_3/2026_11_29_18_21_31/` ("ArmRest_2") | 1298 depth maps (`depth_*.png`, 256 × 192, mm), each with a confidence map (`conf_*.png`, 0–2; only 2 used) and an ARKit pose (`frame_*.json`) | Poses drift ±5–11 mm over the capture; 2–4 mm between frames | Lengths, widths below 85 mm, drafts |
+| LiDAR raw depth | `ArmRestScan_1/2026_11_29_18_00_12/` ("ArmRest") | 605 depth maps, same format | Poses drift ±3–6 mm; few frames see both side walls | Lengths, drafts |
+
+- **Not used:** the TrueDepth scan's own fused mesh (doubled ghost walls make the bin ≈ 10 mm too long), the `points.ply` preview in `ArmRestScan_3`, and the mesh in `ArmRestScan_1`, which has only ≈ 1,000 vertices. Its `measurements.json` is empty.
+- **TrueDepth processing.** The 75 posed depth frames were back-projected and placed with their poses; they match each other to about ±1.5 mm. Three frames with pose errors over 4 mm (176, 277, 593) were dropped, and the other 72 were combined into one point cloud.
+- **Raw-LiDAR processing.** The confident points (34.9 M for scan 3, 11.8 M for scan 1) were back-projected. Because the poses drift, combining all frames blurs the walls, so every number was measured **within single frames**:
+  - **Height zero:** each frame's own view of the floor.
+  - **Lengths:** from frames that see both end walls (30–200 frames per height; middle half within 2–4 mm).
+  - **Drafts:** from straight-line fits per frame.
+  - **Widths:** only where enough frames see both side walls: scan 3 below 85 mm, never in scan 1. Higher up, the near side wall is seen edge-on and smeared outward, giving a false ≈ 207 mm.
+- **Mesh processing.** The LiDAR meshes smooth the rounded rim edge down into the walls: from ≈ 170 mm up, the 11 mm mesh reads up to 13 mm too wide. Their numbers are used below 170 mm only.
+- **Frame.** All scans are in ARKit world coordinates, with +Y up along gravity (checked by projecting the 5 mm mesh back into its photos). The floor plane was fitted and the bin turned about the vertical so that its walls line up with the axes. The front is identified by the drive-mode buttons just past the steeper end wall (frame 100 of the 5 mm mesh scan) and by the console surface there, 157 mm above the felt. The rear wall slopes 17°, rises to ≈ 200 mm, and then flattens into the rear trim, where the lid hinge is.
+- **Method.** Each wall's position is the median of the scan points on it in 5 mm height bands, taken across its middle part. The side walls are also measured near each end, to catch the plan taper.
+
+**Agreement.** Length and mid-length width at each height, in mm. The model uses the median of each row, except where marked †.
+
+| Height above felt | 25 | 65 | 105 | 145 | 175 |
+|---|---|---|---|---|---|
+| Length, TrueDepth | 185.5 | 200.8 | 216.1 | 231.6 | 244.5 |
+| Length, LiDAR mesh 5 mm | 181.6 | 198.6 | 215.5 | 232.4 | 243.8 |
+| Length, LiDAR mesh 11 mm | 184.0 | 199.9 | 216.0 | 233.4 | 245.5 |
+| Length, LiDAR raw (scan 3) | 186.6 | 203.4 | 219.2 | 234.7 | 247.1 |
+| Length, LiDAR raw (scan 1) | 182.5 | 199.3 | 216.2 | 232.3 | 244.4 |
+| **Length, model** | **184.0** | **199.8** | **216.1** | **232.4** | **244.5** |
+| Width, TrueDepth | 176.4 | 177.4 | 179.2 | 181.9 | 183.9 |
+| Width, LiDAR mesh 5 mm | 178.1 | 178.9 | 181.2 | 184.1 | 187.5 † |
+| Width, LiDAR mesh 11 mm | 178.8 | 180.1 | 181.5 | 183.4 | 192.2 † |
+| Width, LiDAR raw (scan 3) | 178.0 | 179.7 | – | – | – |
+| **Width, model** | **178.1** | **179.3** | **181.1** | **183.4** | **185.7** |
+
+† Rim-edge smoothing in the meshes, not used. At 175 mm the model takes TrueDepth plus the +1.8 mm by which the LiDAR scans read wider lower down.
+
+- **Length:** four scans lie within ≈ 2.5 mm of the median at every height. They spread ≈ 4 mm at 25 mm and under 2 mm from 105 mm up. Scan 3 reads 2–4 mm longer throughout and is outvoted.
+- **Width:** every LiDAR scan reads 1.5–2.7 mm wider than TrueDepth (the median 1.6–2.0 mm), so the model's side walls sit ≈ 1 mm further out than TrueDepth's.
+- **Shape:** all five scans show the same 16–17° rear wall. The TrueDepth front wall (4.5°) is the steepest of the five; the model's front wall leans ≈ 5° (median of the lengths). Every scan that sees the side walls end to end shows the bin widening toward the front, mostly on the driver side. The 11 mm mesh shows more taper: 7–8 mm wider at the front end than at the rear end over 120 mm, both walls angling out. TrueDepth shows ≈ 5 mm; the model keeps TrueDepth's taper.
+- **Scale:** the absolute scale relies on the phone and has not been checked against a ruler. Five captures and two sensors agree, which argues against a scale error, but a tape check of one length and one width is still worthwhile.
+
+Cavity size by height above the felt (consensus, as modelled):
+
+| Height above felt | 0 | 15 | 45 | 85 | 125 | 165 | 175 (throat) | 194 (rim edge) |
+|---|---|---|---|---|---|---|---|---|
+| Length, front → rear | 174 | 180 | 192 | 208 | 224 | 241 | 245 | 262 |
+| Width, rear end / front end | 175 / 180 | 175 / 181 | 176 / 182 | 177 / 184 | 178 / 186 | 182 / 188 | 182 / 189 | 194 / 199 |
+| Width, mid-length | 178 | 178 | 179 | 180 | 182 | 185 | 186 | 196 |
+
+## 7. 3D model of the cavity
+
+`src/reference_bin_cavity/sorento_armrest_bin_cavity.py` (`cad run` it). It uses the designs' frame: −X front, +Y driver's side, Z = 0 on the felt, XY centred on the throat. The model is a ruled loft through the consensus sections at 0, 25, 65, 105, 145, 175, 185 and 194 mm, with 3 mm corners and a 3 mm floor fillet. The section table is in the script. Models:
+
+- `bin_cavity`: the air volume of the bin, ≈ 7.5 L. It is checked against each scan (meshes and point clouds up to 170 mm, raw scans by single-frame length):
+  - **TrueDepth:** points sit a median of 1.3 mm from the surface, with 90% within 3.1 mm. The end walls are within 0.3 mm; the side walls are ≈ 1.2 mm inside, because the model takes the wider LiDAR width.
+  - **LiDAR mesh 5 mm:** median 0.7 mm, 90% within 2.4 mm, every wall within 1.0 mm.
+  - **LiDAR mesh 11 mm:** median 0.9 mm, 90% within 2.4 mm, every wall within 1.6 mm.
+  - **LiDAR raw, scan 1:** lengths within 0.5 mm from 65 mm up, 1.5 mm short at 25 mm.
+  - **LiDAR raw, scan 3:** lengths 2.3–3.6 mm longer: the outlier.
+- `bin_shell`: the walls around the cavity, plus a flat deck at rim height. The wall thickness and the deck are not measured. Put a design in an assembly with it and run `cad model interference` to find where the design hits the bin.
+- `max_insert_envelope`: the cavity shrunk by `fit_clearance` (default 1.5 mm) on every wall and raised by it off the floor. This is the largest drop-in insert that still slides in. The scans disagree by up to ≈ 1.5 mm per wall, and near the front end the 11 mm mesh is up to ≈ 2 mm wider than the model. Keep `fit_clearance` at 1.5 mm or more until a tape check confirms the sizes.
+- `bin_cavity_assembly`: the shell and the envelope together.
+
+Exports (STEP, STL and GLB) are in `exports/reference_bin_cavity/`. Not modelled: the lid and its clearance, the rim slots, the front lip and the rear trim above the rim.
+
+## 8. Test print: cavity gauges
+
+Before the designs are resized to the cavity model, four printed gauges check it in the car. `src/reference_bin_cavity/cavity_test_gauges.py` makes them; STL, 3MF and STEP of each are in `exports/reference_bin_cavity/` (`cavity_gauge_z25|z105|z145|z175`), with `cavity_gauges_in_bin.glb` showing where each should come to rest.
+
+Each gauge is an 8 mm band of the modelled cavity, cut at one of the measured heights of section 6, as a 2.4 mm ring with two cross ribs and a label ("Z 175", "< FRONT"). Its outer face *is* the modelled wall over that band. Every wall leans outward going up, so a ring lowered into the bin stops where its outer face meets the walls. If the model is right, it stops level, with its underside at its labelled height, and touches all four walls.
+
+| Gauge | Underside length × width at the cross rib (mm) | Underside should rest at (above felt) | Ring top below the side-wall tops | 1 mm of length moves it | 1 mm of width moves it | PETG |
+|---|---|---|---|---|---|---|
+| `cavity_gauge_z25` | 184.0 × 177.2 | 25 | 161 | 2.6 mm | 41 mm | 33 g |
+| `cavity_gauge_z105` | 216.1 × 179.9 | 105 | 81 | 2.5 mm | 20 mm | 36 g |
+| `cavity_gauge_z145` | 232.4 × 182.3 | 145 | 41 | 2.5 mm | 15 mm | 37 g |
+| `cavity_gauge_z175` (throat) | 244.5 × 184.7 | 175 | 11 | 1.6 mm | 13 mm | 38 g |
+
+"Moves it" is how far the rest height shifts for 1 mm of error in the cavity's length or width there; the ring sinks lower in a bigger bin. The side walls are nearly vertical (1–2°), so the ring's height is very sensitive to width and much less to length. That is why each reading below also checks which walls the ring touches.
+
+**Print.** Flat, as exported (text up), PETG or PLA, 0.2 mm layers, no supports. The largest footprint is 251 × 191 mm (the Z175 ring's top); it needs a 256 mm bed. Start with `z175` (the throat, which decides whether a hanging tub fits) and `z145` (the concepts' tub depth).
+
+**Test.** Leave the felt mat in, as in the scans: heights are measured from its top.
+
+1. Hold the ring level, "< FRONT" toward the front of the car (the console buttons), text up. Lower it into the bin and let go. Do not press it down: on 1–2° side walls it wedges easily. A light tap on the label is fine.
+2. Rest height: stand a steel rule on the felt through an open quadrant and read the ring's underside, once near the front end and once near the rear end. For `z175`, measuring from the ring top down from a rule laid across the side-wall tops is easier (11 mm expected).
+3. Contact: slide a strip of printer paper (≈ 0.1 mm) down between the ring and each of the four walls. Note which walls grip it and which leave a gap; measure a gap with more paper strips or a feeler gauge.
+4. Photo of each ring seated, from above, with the rule in view.
+
+**Reading it** (Δz = measured rest height − labelled height):
+
+| Result | Meaning |
+|---|---|
+| Within ±2 mm, level, paper grips at all four walls | Model right at this height: length within ≈ ±1 mm, width within ≈ ±0.2 mm. Good to design to. |
+| Higher (Δz > 0), **side walls** grip, ends gap | Bin is narrower than modelled: width = model width − Δz / (mm per 1 mm width from the table). Each end gap adds that much length. |
+| Higher, **end walls** grip, sides gap | Bin is shorter: length = model length − Δz / (mm per 1 mm length). Each side gap adds that much width. |
+| Lower (Δz < 0), end walls grip | Bin is longer by |Δz| / (mm per 1 mm length), and wider by twice the side gap. |
+| Tilts (front and rear heights differ by more than ≈ 3 mm) | The drafts are off: the low end's wall leans out more than modelled. Note both heights. |
+| `z175` will not go in at all | The throat is smaller than 244.5 × 182–189 mm somewhere; note where it catches. |
+
+Example: `z145` rests 6 mm high, gripping the side walls, with 1 mm gaps at both ends. The width there is 182.3 − 6/15 ≈ 181.9 mm, and the length is 232.4 + 2 × 1 ≈ 234.4 mm at the height it rests (151 mm), against the model's 234.8 there.
+
+FDM usually prints outer sizes 0.1–0.3 mm oversize. That makes a ring sit a few millimetres high on width alone, so a ring a few millimetres high is still a pass. If a rule across the printed ring's rib reads more than 0.3 mm over the table's width, set `gauge_clearance` (mm off every face) and reprint, or subtract it from the result. The table's numbers are the model's, so report the raw readings: they convert straight into corrections of the section table in `sorento_armrest_bin_cavity.py`.
+
+Not tested by the gauges: the rounded rim edge above 183 mm, the deck around the opening, and the clearance under the closed lid (checklist item 8). A design with a flange on the rim still needs those measured.
 
 ## Sources
 
