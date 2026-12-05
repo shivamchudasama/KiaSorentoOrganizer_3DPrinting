@@ -94,5 +94,6 @@ One folder per design under `src/`, numbered `concept_<n>_<name>` as successive 
 
 ## Git
 
+- Work and commit directly on `main`; do not create feature branches (single-user repo, decided 2026-12-06).
 - Git LFS installed locally; `.gitattributes` routes `*.stl`, `*.3mf`, `*.pdf`, `*.step`, `*.glb` to LFS (STEP too, though text: `exports/concept_3_bento/tpu_liners.step` is ~19 MB and every re-export would add another copy to history). `*.png` and `*.jpg` are deliberately **not** routed (small doc images are cheaper as plain blobs). Add any new binary extension to `.gitattributes` **before** its first commit. `OriginalScan/` (104 MB, untracked) is not routed: its 84 MB `B3D LABS.zip` and 25 MB `.ply` would go in as plain blobs. Route it with a path rule (e.g. `OriginalScan/** filter=lfs …`) before committing it; the zip alone keeps everything.
 - `.gitignore` ignores `/tmp/`, `__pycache__/` and `/.codex/` (local Codex config, not part of the project).
