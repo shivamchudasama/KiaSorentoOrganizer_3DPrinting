@@ -25,6 +25,7 @@ DESIGNS = {             # folder, module, assembly model
     "c1": ("concept_1_drop_in_tray", "sorento_armrest_organizer", "sorento_organizer_assembly"),
     "c2": ("concept_2_cantilever", "sorento_cantilever_organizer", "cantilever_assembly_closed"),
     "c3": ("concept_3_bento", "sorento_bento_caddy_organizer", "bento_assembly"),
+    "c4": ("concept_4_two_layer", "sorento_two_layer_organizer", "two_layer_assembly"),
 }
 
 
@@ -65,6 +66,11 @@ def c3_in_bin():
 
 
 @model
+def c4_in_bin():
+    return seated("c4")
+
+
+@model
 def designs_in_bin():
     rows = []
     for k, make in enumerate((c1_in_bin, c2_in_bin, c3_in_bin)):
@@ -79,4 +85,5 @@ if __name__ == "__main__":
     c1_in_bin()
     c2_in_bin()
     c3_in_bin()
+    c4_in_bin()
     designs_in_bin()

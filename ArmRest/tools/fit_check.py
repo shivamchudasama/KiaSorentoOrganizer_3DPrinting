@@ -90,7 +90,7 @@ def report(name, part, z_base):
     v_fault = vol(bd.Pos(2.5, 0, -1) * seated & walls)
     if name.startswith("open_"):            # planted: the swung tray 1.5 mm lower, under the crest
         print(f"FIT {name} planted 1.5 mm lower: {vol(bd.Pos(0, 0, -1.5) * seated & walls):.1f} mm3")
-    v_strip = vol(seated & bg.slot_strips() & bg.under_crest())
+    v_strip = vol(seated & (bg.slot_strips() & bg.under_crest()))
     shadow = strip_shadow()
     v_pass = vol(seated & shadow)
     v_pass_fault = vol(bd.Pos(0, 2.0, 0) * seated & shadow)
@@ -120,6 +120,10 @@ def load(design):
         sys.path.insert(0, str(ROOT / "src/concept_3_bento"))
         import sorento_bento_caddy_organizer as m
         return m, [(c.label, c, m.Z_BASE) for c in m.bento_assembly().shape.children]
+    if design == "c4":
+        sys.path.insert(0, str(ROOT / "src/concept_4_two_layer"))
+        import sorento_two_layer_organizer as m
+        return m, [(c.label, c, m.Z_BASE) for c in m.two_layer_assembly().shape.children]
     raise ValueError(design)
 
 
@@ -148,6 +152,11 @@ def c2_in_bin():
 @model
 def c3_in_bin():
     return in_bin("c3")
+
+
+@model
+def c4_in_bin():
+    return in_bin("c4")
 
 
 if __name__ == "__main__":
