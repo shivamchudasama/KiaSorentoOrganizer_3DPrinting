@@ -2,7 +2,7 @@
 
 Scripts behind `docs/measurements.md` section 11. Input: `OriginalScan/B3D LABS.zip`, extracted in
 place (`OriginalScan/B3D LABS/B3D LABS/Mesh_20261205190306/`). Plain `python` (numpy, trimesh,
-matplotlib), run from the repo root as `python tools/creality/<script>.py`; outputs (`.npz`, `.npy`,
+matplotlib), run from `ArmRest/` as `python tools/creality/<script>.py`; outputs (`.npz`, `.npy`,
 `.png`, crops) land in the git-ignored `tmp/creality/` (`OUT` in `c_load.py`). Run in this order:
 
 1. `c_formats.py` — the four exports (OBJ, PLY, STL, ASC) hold the same mesh; mesh statistics.
