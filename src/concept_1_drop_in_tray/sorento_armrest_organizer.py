@@ -1,13 +1,19 @@
 """Concept 1 (after `docs/references/Sorento_Arm_Rest_*.jpg`): centre-armrest organizer
 tray for the Kia Sorento 2026, India spec (MQ4 facelift, RHD).
 
-Sized to the scanned bin (`src/reference_bin_cavity/`, `docs/measurements.md` section 5).
-The tray hangs in the bin's rounded rim edge: a tub whose walls lean like the bin's (front
-5 deg, rear 17 deg, sides 2 deg), fitted `fit_clearance` inside the scanned cavity from its
-floor up to the throat, and above the throat a collar that flares out at 45 deg until it
-meets the rim edge (less the clearance). The tray rests on that flare, which centres it; its
-top is `top_above_rim` from the side-wall tops, so nothing stands on the unmeasured deck or
-under the lid. Expect it to settle about 2-3 mm below its modelled height.
+Sized to the scanned bin (`src/reference_bin_cavity/`, `docs/measurements.md` sections 9
+and 11). The tray is a tub whose walls lean like the bin's (front 5 deg, rear 17 deg, sides
+2 deg), fitted `fit_clearance` inside the scanned cavity from its floor up to the throat.
+Above the throat a band flares out at 45 deg to the cavity (less the clearance), carried
+straight up from where the walls start to curl over. Along the rear half both side walls step
+in, leaning like the tub, to pass the slotted strips going down. The rim rests on the ledges
+under the bin's top, like the factory tray: on the wall step along the front wall and the
+front half of the side walls, and on the strips' shelf along the rear half, out to the walls
+above them less `ledge_gap`. Each strip's four tabs stand in notches in the rim, and the rim
+behind each notch hangs in the tab's slot as a hook, which locates the tray. Its top is
+`top_above_rim` (+1.5) above the top of the section table: the shelf rises to 190.9 at the
+rear, and the rim over it must stay 3 mm thick. That is 1.3 mm over the front lip's crest and
+under the side walls' (193.1-197.8); the clearance under the closed lid is not measured.
 
 Frame (mm, +Z up, tray floor on Z = 0, printed as modelled):
   -X  front of the car (dashboard end, latch notch)     +X  rear of the car (lid hinge)
@@ -15,7 +21,9 @@ Frame (mm, +Z up, tray floor on Z = 0, printed as modelled):
   X = Y = 0 on the bin's throat centre, as in the cavity model; the tray's underside is
   Z_BASE above the bin's felt floor.
 
-The scan is good to about +-2 mm: print `fit_test_ring` (collar and throat band) first.
+Print `fit_test_ring` (the top of the tray down past the strips) first: it should drop onto
+the ledges with the tabs in its notches, level, its top `top_above_rim` above the section
+table's top (192.5), i.e. at 194.0.
 Process: FDM. Tray in PETG/ASA/ABS, mats in TPU 95A.
 Check: cad model dfm "$ID" --process printing --technology fdm --build-volume 256x256x256
 """
@@ -32,9 +40,10 @@ import bin_geometry as bg  # noqa: E402
 
 # ---------------------------------------------------------------- parameters
 TOTAL_HEIGHT = model.param("total_height", 71.0, min=30, max=150, unit="mm")
-TOP_ABOVE_RIM = model.param("top_above_rim", -1.0, min=-20, max=5, unit="mm")
+TOP_ABOVE_RIM = model.param("top_above_rim", 1.5, min=-5, max=5, unit="mm")
 FIT_CLEARANCE = model.param("fit_clearance", 1.5, min=0.5, max=4, unit="mm")
-BED_SIZE = model.param("bed_size", 256.0, min=200, max=400, unit="mm")   # the collar is capped 1 mm under it
+LEDGE_GAP = model.param("ledge_gap", 0.3, min=0.1, max=0.8, unit="mm")  # rim off the walls and tabs above the ledges
+BED_SIZE = model.param("bed_size", 256.0, min=200, max=400, unit="mm")   # the part is capped 1 mm under it
 FRONT_DRAFT = model.param("front_draft", 5.0, min=0, max=10, unit="deg")
 REAR_DRAFT = model.param("rear_draft", 17.0, min=0, max=25, unit="deg")
 SIDE_DRAFT = model.param("side_draft", 2.0, min=0, max=6, unit="deg")
@@ -56,9 +65,9 @@ TROUGH_LENGTH = model.param("trough_length", 70.0, min=40, max=140, unit="mm")
 DIVIDER_THICKNESS = model.param("divider_thickness", 2.4, min=1.2, max=4, unit="mm")
 DIVIDER_DROP = model.param("divider_drop", 3.0, min=0, max=10, unit="mm")
 INTERNAL_FILLET = model.param("internal_fillet", 3.0, min=1, max=5, unit="mm")
-FIT_RING_HEIGHT = model.param("fit_ring_height", 22.0, min=2, max=40, unit="mm")
 
 # Features (fixed by the request; edit here if needed)
+RING_FROM_Z = bg.THROAT_Z - 3.0     # fit_test_ring: from here (bin height, under the strips) up
 RIM_FILLET = 1.2
 DIVIDER_TOP_FILLET = 1.0
 NOTCH_WIDTH, NOTCH_DEPTH, NOTCH_RADIUS = 36.0, 12.0, 4.0
@@ -80,7 +89,7 @@ MAT_COLOR = "#1A1A1A"
 
 # ---------------------------------------------------------------- derived numbers
 Z_BASE = bg.RIM_Z + TOP_ABOVE_RIM - TOTAL_HEIGHT    # bin height of the tray's underside
-Z_CHAMFER = bg.THROAT_Z - Z_BASE                    # tub top at the throat; the collar above
+Z_CHAMFER = bg.THROAT_Z - Z_BASE                    # tub top at the throat; the band above
 assert Z_BASE >= 1.0, "total_height reaches the bin floor"
 assert 0 < Z_CHAMFER < TOTAL_HEIGHT - 2, "the tray's top must be above the throat"
 TANS = tuple(math.tan(math.radians(a)) for a in (FRONT_DRAFT, REAR_DRAFT, SIDE_DRAFT, SIDE_DRAFT))
@@ -90,26 +99,49 @@ TUB = bg.DraftedBox(*bg.fit_box(Z_BASE, bg.THROAT_Z, TANS, FIT_CLEARANCE),
 Z_DIV = TOTAL_HEIGHT - DIVIDER_DROP                 # divider tops
 SIDE = 1.0 if MIRROR_FOR_RHD else -1.0              # side channel on the driver's side
 BIG = 400.0
+FIT_RING_Z0 = RING_FROM_Z - Z_BASE
+assert FIT_RING_Z0 > FLOOR_THICKNESS, "the fit ring reaches the tray's floor"
 
 
 def inner_box(z):
-    """(x_front, x_rear, y_left, y_right) of the tray's cavity at height z."""
+    """(x_front, x_rear, y_left, y_right) of the tray's cavity at height z, before the strip
+    relief (side_wall_in has it)."""
     return TUB.bounds(z, WALL_THICKNESS)
 
 
+def relief(wall=0.0):
+    """The strip relief in the tray's frame: its outside (wall = 0), or the inside of a wall
+    `wall` thick that follows it. It leans like the side walls."""
+    return bd.Pos(0, 0, -Z_BASE) * bg.strip_relief(
+        FIT_CLEARANCE, Z_BASE - 2, Z_BASE + TOTAL_HEIGHT + 4, tan=TANS[2],
+        z_ref=Z_BASE + TOTAL_HEIGHT, wall=wall)
+
+
+def side_wall_in(x, z, side):
+    """|y| of the inner side wall on `side` at x, height z, the strip relief included (behind
+    the relief's front taper)."""
+    _, _, yl, yr = inner_box(z)
+    y = yr if side > 0 else -yl
+    if x >= bg.STRIP_FRONT_X - FIT_CLEARANCE:
+        d = bg.strip_line_d(x) + FIT_CLEARANCE + WALL_THICKNESS + (TOTAL_HEIGHT - z) * TANS[2]
+        y = min(y, side * bg.strip_y(d, x, side))
+    return y
+
+
 def cavity(z0, z1):
-    return TUB.loft(z0, z1, WALL_THICKNESS)
+    return TUB.loft(z0, z1, WALL_THICKNESS) - relief(WALL_THICKNESS)
 
 
 def mid_wall(z0, z1):
     """The tray's outline through the middle of its wall: clips what is fused to the wall."""
-    return TUB.loft(z0, z1, WALL_THICKNESS / 2)
+    return TUB.loft(z0, z1, WALL_THICKNESS / 2) - relief(WALL_THICKNESS / 2)
 
 
 def bin_clip():
-    """The scanned bin less the clearance, in the tray's frame: the collar is cut to it."""
-    return bd.Pos(0, 0, -Z_BASE) * bg.cavity_loft(bg.THROAT_Z - 1, bg.RIM_Z,
-                                                  grow=-(FIT_CLEARANCE - 0.02), extend=20)
+    """The scanned bin less the clearance, in the tray's frame, carried straight up from a row
+    under the curl (bg.band_clip_z): the band above the throat is cut to it."""
+    return bd.Pos(0, 0, -Z_BASE) * bg.cavity_loft(bg.THROAT_Z - 1, bg.band_clip_z(Z_BASE + TOTAL_HEIGHT),
+                                                  grow=-(FIT_CLEARANCE - 0.02), extend=40)
 
 
 # Layout at floor level (the dividers stand vertical; the walls lean out above them)
@@ -139,6 +171,9 @@ COIN_SPAN = sum(d + COIN_CLEARANCE for d in COIN_SLOTS) + (len(COIN_SLOTS) + 1) 
 assert not INCLUDE_COIN_HOLDER or X_REAR_IN - (X_DIV3 + T2) >= COIN_SPAN, (
     f"coin bay {X_REAR_IN - X_DIV3 - T2:.1f} mm long, the coin rings need {COIN_SPAN:.1f}: "
     "shorten front_bay_length or trough_length")
+# the coin rings stand in a row against the channel's wall where the strip relief moves it
+# in furthest: the coin bay's rear end, at the rings' foot
+Y_COIN_WALL = SIDE * min(side_wall_in(x, FLOOR_THICKNESS - 0.3, SIDE) for x in (X_DIV3, X_REAR_IN))
 
 # Side-wall reliefs (one per long wall) and the bosses that carry them inside. Each is drawn
 # on +Y for its own wall and mirrored to -Y for the left wall.
@@ -261,7 +296,7 @@ def coin_rings():
     x = (x0 + x1) / 2 - span / 2 + w                                  # left edge of first slot
     centres, outers = [], []
     for r in radii:
-        cx, cy = x + r, Y_CH_WALL - SIDE * (r + w - 0.2)
+        cx, cy = x + r, Y_COIN_WALL - SIDE * (r + w - 0.2)
         centres.append((cx, cy, r))
         outers.append(bd.Pos(cx, cy, z0) * bd.Cylinder(r + w, z1 - z0, align=up))
         x = cx + r + w
@@ -292,10 +327,22 @@ def one_solid(shape, name):
     return solids[0]
 
 
+def ledge_rim():
+    """The rim on the ledges (bg.ledge_block), whole across the opening, in the tray's frame."""
+    return bd.Pos(0, 0, -Z_BASE) * bg.ledge_block(LEDGE_GAP, FIT_CLEARANCE, Z_BASE + TOTAL_HEIGHT,
+                                                  rear=FIT_CLEARANCE - 0.02)   # flush with the band
+
+
+def tab_notches():
+    return bd.Pos(0, 0, -Z_BASE) * bg.strip_tab_notches(LEDGE_GAP, Z_BASE + TOTAL_HEIGHT)
+
+
 def outer_body():
-    """The tub up to the throat, then the collar: a 45 deg flare cut to the rim edge."""
-    collar = TUB.flare(Z_CHAMFER, TOTAL_HEIGHT) & bin_clip()
-    return one_solid(TUB.loft(0.0, Z_CHAMFER) + collar, "outer body")
+    """The tub up to the throat, then a band flaring out at 45 deg to the cavity; the strip
+    relief cut from both sides, and the rim on the ledges."""
+    band = TUB.flare(Z_CHAMFER, TOTAL_HEIGHT) & bin_clip()
+    body = TUB.loft(0.0, Z_CHAMFER) + band - relief()
+    return one_solid(body.fuse(ledge_rim()).clean(), "outer body")
 
 
 def notch_tool():
@@ -307,14 +354,14 @@ def notch_tool():
 
 
 def fillet_rim(shape):
-    top = shape.faces().filter_by(bd.Axis.Z).group_by(bd.Axis.Z)[-1]
-    edges = [e for f in top for e in f.edges()]
-    return shape.fillet(RIM_FILLET, edges)
+    # along the strip relief the rim is one wall thickness wide: two rounds of half of it
+    # would meet in a full round, which the kernel refuses
+    return bg.fillet_top(shape, TOTAL_HEIGHT, min(RIM_FILLET, 0.45 * WALL_THICKNESS))
 
 
 def bed_trim(shape):
-    """Trim the rear of the collar's top to fit a BED_SIZE bed. The rear collar is the thick
-    one (the rear wall leans 17 deg, the rim edge flares further); the front one is ~2 mm."""
+    """Trim the rear of the band's top to fit a BED_SIZE bed (the rear band is the wide one:
+    the rear wall leans 17 deg and rounds over above the throat). Usually nothing to trim."""
     bb = shape.bounding_box()
     if bb.size.X <= BED_SIZE - 1:
         return shape
@@ -323,15 +370,18 @@ def bed_trim(shape):
 
 
 def tray_shell():
-    """Outer body minus the whole cavity: walls, floor, collar, notch, rim fillet, bed trim."""
+    """Outer body minus the whole cavity: walls, floor, band, ledge rim, strip relief, latch
+    notch, rim fillet, bed trim; then the tabs' notches (after the fillet: the hooks behind them
+    are too thin to round)."""
     body = outer_body() - cavity(FLOOR_THICKNESS, TOTAL_HEIGHT + 2) - notch_tool()
-    return bed_trim(fillet_rim(body.solids()[0]))
+    return one_solid(bed_trim(fillet_rim(body.solids()[0])) - tab_notches(), "tray shell")
 
 
 # ---------------------------------------------------------------- mats
 def bay_floor_face(name):
     xr, yr = BAYS[name]
-    region = bd.Pos(0, 0, -FLOOR_THICKNESS) * TUB.section(FLOOR_THICKNESS, WALL_THICKNESS)
+    air = cavity(FLOOR_THICKNESS, FLOOR_THICKNESS + 1)          # the floor, the strip relief cut
+    region = bd.Pos(0, 0, -FLOOR_THICKNESS) * air.faces().sort_by(bd.Axis.Z)[0]
     rect = bd.Pos((xr[0] + xr[1]) / 2, (yr[0] + yr[1]) / 2) * bd.Rectangle(
         xr[1] - xr[0], yr[1] - yr[0]).face()
     face = region & rect
@@ -452,8 +502,10 @@ def armrest_tray():
 
 @model
 def fit_test_ring():
+    """The top of the tray's shell down past the strips: ledge rim, tab notches, strip relief,
+    band, latch notch."""
     shell = tray_shell()
-    z0 = TOTAL_HEIGHT - FIT_RING_HEIGHT
+    z0 = FIT_RING_Z0
     ring = shell & box_between((-BIG, BIG), (-BIG, BIG), (z0, TOTAL_HEIGHT + 1))
     ring = bd.Pos(0, 0, -z0) * ring
     ring = ring.solids()[0] if len(ring.solids()) == 1 else ring

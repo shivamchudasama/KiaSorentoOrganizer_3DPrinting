@@ -1,18 +1,26 @@
 """Removable dual-handle bento caddy organizer, Kia Sorento 2026 India spec (MQ4, RHD).
 
-Concept 3 (`docs/references/Concept_Design_3.png`): an outer frame hangs in the armrest bin
+Concept 3 (`docs/references/Concept_Design_3.png`): an outer frame rests in the armrest bin
 and holds two drafted bays one behind the other along the car. A removable bento sub-caddy
 drops into each bay and rests on a 45 deg lip seat, its lip flush with the frame rim. Each
 caddy carries a snap-in U-handle on a central spine; the handle folds flat below the rim so
 the lid closes, or stands upright to lift the caddy out.
 
-Sized to the scanned bin (`src/reference_bin_cavity/`, `docs/measurements.md` section 5). The
-frame's walls lean like the bin's (front 5 deg, rear 17 deg, sides 2 deg) and it is fitted
-`fit_clearance` inside the scanned cavity from its floor up to the throat; above the throat a
-collar flares out at 45 deg until it meets the rounded rim edge, and the frame rests on that
-flare (expect it to settle ~2-3 mm below its modelled height). Its top is `top_above_rim`
-from the side-wall tops, so nothing stands on the unmeasured deck or under the lid. Each
-caddy's outer walls lean like the frame's; the walls facing the saddle lean `caddy_draft`.
+Sized to the scanned bin (`src/reference_bin_cavity/`, `docs/measurements.md` sections 9 and
+11). The frame's walls lean like the bin's (front 5 deg, rear 17 deg, sides 2 deg) and it is
+fitted `fit_clearance` inside the scanned cavity from its floor up to the throat; above the
+throat a band flares out at 45 deg to the cavity (less the clearance), carried straight up
+from where the walls start to curl over. Along the rear half both side walls step in, leaning
+like the frame, to pass the slotted strips going down; the rear caddy is narrower than the
+front one so that the frame keeps RIM_MIN of rim outside its lip there. The frame's rim rests
+on the ledges under the bin's top, like the factory tray: on the wall step along the front
+wall and the front half of the side walls, and on the strips' shelf along the rear half, out
+to the walls above them less `ledge_gap`. Each strip's four tabs stand in notches in the rim,
+and the rim behind each notch hangs in the tab's slot as a hook, which locates the frame. Its
+top is `top_above_rim` (+1.5) above the top of the section table: the shelf rises to 190.9 at
+the rear, and the rim over it must stay 3 mm thick. That is 1.3 mm over the front lip's crest
+and under the side walls' (193.1-197.8); the clearance under the closed lid is not measured.
+Each caddy's outer walls lean like the frame's; the walls facing the saddle lean `caddy_draft`.
 
 Frame (mm, +Z up; each printed part modelled as it prints, lowest floor on Z = 0):
   -X  front of the car (latch notch)        +X  rear of the car (lid hinge)
@@ -32,7 +40,9 @@ Z stack in the assemblies:
   3.0 ....... 65.0  caddy (floor down; lip top flush with the frame rim)
   55.4              handle pivot axis; a folded handle spans 54 - 62, 3 below the rim
 
-The scan is good to about +-2 mm: print `fit_test_ring` (collar and throat band) first.
+Print `fit_test_ring` (the frame's top down past the strips) first: it should drop onto the
+ledges with the tabs in its notches, level, its top `top_above_rim` above the section table's
+top (192.5), i.e. at 194.0.
 Process: FDM. Frame, caddies and handles in PETG/ABS, liners in TPU 95A, each printed as modelled.
 Check: cad model dfm "$ID" --process printing --technology fdm --build-volume 256x256x256
 """
@@ -50,9 +60,10 @@ import bin_geometry as bg  # noqa: E402
 
 # ---------------------------------------------------------------- parameters
 TRAY_DEPTH = model.param("tray_depth", 65.0, min=45, max=110, unit="mm")
-TOP_ABOVE_RIM = model.param("top_above_rim", -1.0, min=-20, max=5, unit="mm")
+TOP_ABOVE_RIM = model.param("top_above_rim", 1.5, min=-5, max=5, unit="mm")
 FIT_CLEARANCE = model.param("fit_clearance", 1.5, min=0.5, max=4, unit="mm")
-BED_SIZE = model.param("bed_size", 256.0, min=200, max=400, unit="mm")   # the collar is capped 1 mm under it
+LEDGE_GAP = model.param("ledge_gap", 0.3, min=0.1, max=0.8, unit="mm")  # rim off the walls and tabs above the ledges
+BED_SIZE = model.param("bed_size", 256.0, min=200, max=400, unit="mm")   # the part is capped 1 mm under it
 FRONT_DRAFT = model.param("front_draft", 5.0, min=0, max=10, unit="deg")
 REAR_DRAFT = model.param("rear_draft", 17.0, min=0, max=25, unit="deg")
 SIDE_DRAFT = model.param("side_draft", 2.0, min=0, max=6, unit="deg")
@@ -67,9 +78,11 @@ HANDLE_OPEN_ANGLE_DEG = model.param("handle_open_angle", 90.0, min=0, max=90, un
 MIRROR_FOR_RHD = model.param("mirror_for_rhd", 1, min=0, max=1)    # 1 = RHD, 0 = LHD
 MAT_THICKNESS = model.param("mat_thickness", 1.6, min=1.0, max=3.0, unit="mm")
 MAT_CLEARANCE = model.param("mat_clearance", 0.4, min=0.2, max=1.5, unit="mm")
-FIT_RING_HEIGHT = model.param("fit_ring_height", 22.0, min=2, max=40, unit="mm")
 
 # Features (fixed by the brief; edit here if needed)
+RING_FROM_Z = bg.THROAT_Z - 3.0             # fit_test_ring: from here (bin height, under the strips) up
+RIM_MIN = 2.5                               # frame rim outside each caddy's lip recess, at least: more
+                                            # than 2 x RIM_FILLET, or its two rounds meet
 RIM_FILLET = 1.0
 LIP_WIDTH, LIP_THICKNESS = 2.5, 1.8         # caddy resting lip; its underside a chamfer of 45 deg or steeper
 LATCH_NOTCH = (36.0, 10.0, 3.5)             # width, depth, bottom corner radius (frame front)
@@ -83,7 +96,8 @@ LIGHTEN_SLOT = (80.0, 30.0)                 # frame floor ovals, two per bay
 LIGHTEN_XY = (28.0, -25.0)                  # +-x from the caddy floor's centre, y from the caddy centre
 INTERNAL_FILLET = 2.5                       # caddy floor-to-wall and divider corners
 SPINE_SLOT = 9.0                            # slot between the spine's two walls
-END_POCKET = {"left": 55.0, "right": 45.0}  # end pocket length, at mid depth
+END_POCKET = {"left": 55.0, "right": 39.5}  # end pocket length, at mid depth (right: the most
+                                            # its narrower caddy leaves the handle's rest pads)
 
 # Folding handle (Part D): drawn about its pivot axis (the Y axis), upright along +X
 HANDLE_WIDTH = 72.0                         # outside the legs
@@ -117,7 +131,7 @@ RHD = bool(MIRROR_FOR_RHD)
 FOLDING = bool(FOLDING_HANDLE)
 Z_TOP = TRAY_DEPTH                                  # frame rim = caddy lip top
 Z_BASE = bg.RIM_Z + TOP_ABOVE_RIM - TRAY_DEPTH      # bin height of the frame's underside
-Z_CHAMFER = bg.THROAT_Z - Z_BASE                    # frame tub top at the throat; the collar above
+Z_CHAMFER = bg.THROAT_Z - Z_BASE                    # frame tub top at the throat; the band above
 assert Z_BASE >= 1.0, "tray_depth reaches the bin floor"
 assert 0 < Z_CHAMFER < Z_TOP - 2, "the frame's top must be above the throat"
 T_FRONT, T_REAR, T_SIDE, T_CADDY = (math.tan(math.radians(a)) for a in
@@ -128,6 +142,28 @@ TANS = (T_FRONT, T_REAR, T_SIDE, T_SIDE)
 BIN_MIRROR = not RHD
 TUB = bg.DraftedBox(*bg.fit_box(Z_BASE, bg.THROAT_Z, TANS, FIT_CLEARANCE, mirror=BIN_MIRROR),
                     z_ref=Z_CHAMFER, tans=TANS, radius=CORNER_RADIUS)
+FIT_RING_Z0 = RING_FROM_Z - Z_BASE
+assert FIT_RING_Z0 > FLOOR_THICKNESS, "the fit ring reaches the frame's floor"
+
+
+def relief_top(x, side):
+    """|y| of the frame's strip relief at its top, at x, its front taper included."""
+    x0 = bg.STRIP_FRONT_X - FIT_CLEARANCE
+    d = bg.strip_line_d(max(x, x0)) + FIT_CLEARANCE - max(0.0, x0 - x) / bg.STRIP_RELIEF_TAPER
+    return side * bg.strip_y(d, x, side, BIN_MIRROR)
+
+
+# The frame's outside at its top: the band, cut to the cavity carried up from a row under the
+# curl, less the clearance (bin_clip); along the rear half, the strip relief.
+CLIP_GAP = FIT_CLEARANCE - 0.02
+_BX_FRONT, _BX_REAR, _BLEFT, _BRIGHT = bg.walls(bg.band_clip_z(Z_BASE + Z_TOP), BIN_MIRROR)
+
+
+def outer_top_y(x, side):
+    """|y| of the frame's outside at its top on `side`, at x."""
+    y = _BRIGHT(x) - CLIP_GAP if side > 0 else -(_BLEFT(x) + CLIP_GAP)
+    return min(y, relief_top(x, side))
+
 
 CC = CADDY_CLEARANCE
 Z_SEAT = FLOOR_THICKNESS + CC                       # caddy underside in the frame
@@ -146,9 +182,17 @@ _BAYS_TOP = {"left": (_XF, X_SADDLE - S2), "right": (X_SADDLE + S2, _XR)}
 CADDY_TANS = {"left": (T_FRONT, T_CADDY, T_SIDE, T_SIDE), "right": (T_CADDY, T_REAR, T_SIDE, T_SIDE)}
 CADDY_XY = {}                                       # caddy origin (rim outline centre) in the frame
 CADDY = {}                                          # each caddy's outside, in its own frame
+# Each caddy fills its bay, less CC, except that its lip recess (the rim outline grown by the
+# lip and CC) keeps RIM_MIN inside the frame's outside at the top: the wall and the lip are as
+# wide, so the rim outside the recess is what the band adds, ~0.5 mm at the front, and along the
+# strip relief nothing. That shortens the front caddy at its front, and narrows the rear one.
+_IN = RIM_MIN + LIP_WIDTH + CC
 for _side in SIDES:
-    _x0, _x1 = _BAYS_TOP[_side][0] + CC, _BAYS_TOP[_side][1] - CC
-    _y0, _y1 = _YL + CC, _YR - CC
+    _x0 = max(_BAYS_TOP[_side][0] + CC, _BX_FRONT + CLIP_GAP + _IN)
+    _x1 = min(_BAYS_TOP[_side][1] - CC, _BX_REAR - CLIP_GAP - _IN)
+    _ends = (_x0 - LIP_WIDTH - CC, _x1 + LIP_WIDTH + CC)
+    _y0 = max(_YL + CC, max(-outer_top_y(x, -1) for x in _ends) + _IN)
+    _y1 = min(_YR - CC, min(outer_top_y(x, 1) for x in _ends) - _IN)
     CADDY_XY[_side] = ((_x0 + _x1) / 2, (_y0 + _y1) / 2)
     _h, _w = (_x1 - _x0) / 2, (_y1 - _y0) / 2
     CADDY[_side] = bg.DraftedBox(-_h, _h, -_w, _w, z_ref=HC, tans=CADDY_TANS[_side], radius=CADDY_R)
@@ -191,7 +235,11 @@ def divider_y(side, pocket_length):
 
 
 # the right caddy's spine stops at its end pocket: it must still carry the handle's rest pads
-assert divider_y("right", END_POCKET["right"]) + WALL_THICKNESS / 2 >= HANDLE_WIDTH / 2,     "right end pocket too long: the folded handle's rest pads overhang it"
+assert divider_y("right", END_POCKET["right"]) + WALL_THICKNESS / 2 >= HANDLE_WIDTH / 2, (
+    "right end pocket too long: the folded handle's rest pads overhang it; at most "
+    f"{caddy_inner('right', Z_MID)[3] - HANDLE_WIDTH / 2:.1f} mm "
+    f"(caddy widths: left {CADDY['left'].top[3] - CADDY['left'].top[2]:.1f}, "
+    f"right {CADDY['right'].top[3] - CADDY['right'].top[2]:.1f})")
 
 
 def handed_y(y):
@@ -255,10 +303,9 @@ def fdm(tpu=False):
 
 
 def fillet_top(shape, z, radius):
-    """Round every edge of the faces lying at height z."""
-    faces = [f for f in shape.faces().filter_by(bd.Axis.Z) if abs(f.center().Z - z) < 1e-4]
-    edges = list(dict.fromkeys(e for f in faces for e in f.edges()))
-    return shape.fillet(radius, edges)
+    """bg.fillet_top: round the edges of the faces at height z, edge by edge where all at once
+    fails (the frame's rim outside its lip recesses is only ~2.5 mm wide in places)."""
+    return bg.fillet_top(shape, z, radius)
 
 
 # ---------------------------------------------------------------- caddy envelope (shared by the fit)
@@ -286,15 +333,33 @@ def caddy_envelope(side, grow=0.0, top=None):
 
 # ---------------------------------------------------------------- outer frame (Part A)
 def bin_clip():
-    """The scanned bin less the clearance, in the frame's frame: the collar is cut to it."""
-    return bd.Pos(0, 0, -Z_BASE) * bg.cavity_loft(bg.THROAT_Z - 1, bg.RIM_Z, grow=-(FIT_CLEARANCE - 0.02),
-                                                  extend=20, mirror=BIN_MIRROR)
+    """The scanned bin less the clearance, in the frame's frame, carried straight up from a row
+    under the curl (bg.band_clip_z): the band above the throat is cut to it."""
+    return bd.Pos(0, 0, -Z_BASE) * bg.cavity_loft(bg.THROAT_Z - 1, bg.band_clip_z(Z_BASE + Z_TOP),
+                                                  grow=-(FIT_CLEARANCE - 0.02), extend=40,
+                                                  mirror=BIN_MIRROR)
+
+
+def relief():
+    """The strip relief in the frame's frame, leaning like its side walls."""
+    return bd.Pos(0, 0, -Z_BASE) * bg.strip_relief(
+        FIT_CLEARANCE, Z_BASE - 2, Z_BASE + Z_TOP + 4, tan=T_SIDE, z_ref=Z_BASE + Z_TOP,
+        mirror=BIN_MIRROR)
 
 
 def frame_outer():
-    """The drafted tub up to the throat, then the collar: a 45 deg flare cut to the rim edge."""
-    collar = TUB.flare(Z_CHAMFER, Z_TOP) & bin_clip()
-    return one_solid(TUB.loft(0.0, Z_CHAMFER) + collar, "frame outer")
+    """The drafted tub up to the throat, then a band flaring out at 45 deg to the cavity; the
+    strip relief cut from both sides, and the rim on the ledges (bg.ledge_block, whole across
+    the opening: the bays are cut from it)."""
+    band = TUB.flare(Z_CHAMFER, Z_TOP) & bin_clip()
+    body = TUB.loft(0.0, Z_CHAMFER) + band - relief()
+    rim = bd.Pos(0, 0, -Z_BASE) * bg.ledge_block(LEDGE_GAP, FIT_CLEARANCE, Z_BASE + Z_TOP,
+                                                 rear=CLIP_GAP, mirror=BIN_MIRROR)
+    return one_solid(body.fuse(rim).clean(), "frame outer")
+
+
+def tab_notches():
+    return bd.Pos(0, 0, -Z_BASE) * bg.strip_tab_notches(LEDGE_GAP, Z_BASE + Z_TOP, mirror=BIN_MIRROR)
 
 
 def bay_air():
@@ -325,16 +390,20 @@ def wire_notches_frame():
 
 def saddle_relief():
     """Clears the saddle top between the two lip recesses down to the seat top, so no thin
-    cusp is left standing between the recesses' rounded corners."""
+    cusp is left standing between the recesses' rounded corners: each half as wide as its own
+    caddy's recess (the rear one is narrower, along the strip relief)."""
     reach = S2 - LIP_WIDTH + CADDY_R + LIP_WIDTH + CC
-    y0 = min(CADDY_XY[s][1] + CADDY[s].top[2] for s in SIDES) - LIP_WIDTH - CC
-    y1 = max(CADDY_XY[s][1] + CADDY[s].top[3] for s in SIDES) + LIP_WIDTH + CC
-    return box_between((X_SADDLE - reach, X_SADDLE + reach), (y0, y1), (Z_SEAT + LIP_Z + CC, Z_TOP + 1))
+    halves = []
+    for side, xs in (("left", (X_SADDLE - reach, X_SADDLE + 0.01)), ("right", (X_SADDLE, X_SADDLE + reach))):
+        y = CADDY_XY[side][1]
+        y0, y1 = y + CADDY[side].top[2] - LIP_WIDTH - CC, y + CADDY[side].top[3] + LIP_WIDTH + CC
+        halves.append(box_between(xs, (y0, y1), (Z_SEAT + LIP_Z + CC, Z_TOP + 1)))
+    return halves[0] + halves[1]
 
 
 def bed_trim(shape):
-    """Trim the rear of the collar's top to fit a BED_SIZE bed. The rear collar is the thick
-    one (the rear wall leans 17 deg, the rim edge flares further); the front one is ~2 mm."""
+    """Trim the rear of the band's top to fit a BED_SIZE bed (the rear band is the wide one:
+    the rear wall leans 17 deg and rounds over above the throat). Usually nothing to trim."""
     bb = shape.bounding_box()
     if bb.size.X <= BED_SIZE - 1:
         return shape
@@ -348,11 +417,9 @@ def frame_shell(wire=True):
     if wire:
         body = body - wire_notches_frame()
     body = one_solid(body, "frame shell")
-    try:
-        body = fillet_top(body, Z_TOP, RIM_FILLET)
-    except ValueError:      # the rim strip outside the front lip recess is only ~1.5 mm wide
-        body = fillet_top(body, Z_TOP, RIM_FILLET / 2)
-    return bed_trim(body)
+    body = bed_trim(fillet_top(body, Z_TOP, RIM_FILLET))
+    # the tabs' notches after the fillet: the hooks behind them are too thin to round
+    return one_solid(body - tab_notches(), "frame shell")
 
 
 def frame_floor_cuts():
@@ -627,9 +694,9 @@ def tpu_liners():
 
 @model
 def fit_test_ring():
-    """The top FIT_RING_HEIGHT of the frame: the collar that seats in the rim edge, lip seat,
-    upper walls down past the throat, and latch notch."""
-    z0 = Z_TOP - FIT_RING_HEIGHT
+    """The top of the frame down past the strips: ledge rim, tab notches, strip relief, band,
+    lip seat and latch notch."""
+    z0 = FIT_RING_Z0
     ring = frame_shell(wire=False) & box_between((-BIG, BIG), (-BIG, BIG), (z0, Z_TOP + 1))
     ring = bd.Pos(0, 0, -z0) * one_solid(ring, "fit ring")
     return finish(handed(ring), "fit_test_ring", FRAME_COLOR, fdm())

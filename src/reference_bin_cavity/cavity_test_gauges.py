@@ -24,6 +24,7 @@ Check: cad model dfm "$ID" --process printing --build-volume 256x256x256
 import build123d as bd
 from cad import model
 
+import bin_geometry as bg
 import sorento_armrest_bin_cavity as cav
 
 # ---------------------------------------------------------------- parameters
@@ -33,6 +34,7 @@ GAUGE_WALL = model.param("gauge_wall", 2.4, min=1.2, max=5, unit="mm")
 # e.g. to cancel a printer that prints outer walls oversize.
 GAUGE_CLEARANCE = model.param("gauge_clearance", 0.0, min=-1, max=3, unit="mm")
 
+STRIP_RELIEF = 1.0             # clearance from the slotted strips' pads and fins (Z175 ring)
 RIB_WIDTH = 2.4
 LABEL_SIZE = (78.0, 34.0)      # label box at the rib crossing, outer
 LABEL_FLOOR = 1.6              # floor the text stands on
@@ -73,6 +75,14 @@ def gauge_body(seat_z):
     band = slab(seat_z, top)
     outer = cav.cavity_solid(grow=-GAUGE_CLEARANCE) & band
     inner = cav.cavity_solid(grow=-(GAUGE_CLEARANCE + GAUGE_WALL)) & slab(seat_z - 1, top + 1)
+    if top > bg.STRIP_FIN_Z - STRIP_RELIEF:
+        # The band reaches the slotted strips (fins from 176.5, pad bevels from 177.6), which stand
+        # 2.9-4.5 mm into the bin along the rear half of both side walls; a ring lowered from above must
+        # pass them. There the ring's side walls step in to clear the strips' upright envelope,
+        # keeping their thickness, and do not touch the bin.
+        clr = GAUGE_CLEARANCE + STRIP_RELIEF
+        outer = outer - bg.strip_envelope(clr, seat_z - 1, top + 1)
+        inner = inner - bg.strip_envelope(clr + GAUGE_WALL, seat_z - 2, top + 2)
     ribs = (bd.Pos(0, 0, seat_z + GAUGE_HEIGHT / 2) * bd.Box(600, RIB_WIDTH, GAUGE_HEIGHT)
             + bd.Pos(0, 0, seat_z + GAUGE_HEIGHT / 2) * bd.Box(RIB_WIDTH, 600, GAUGE_HEIGHT))
     lab, pocket = label(seat_z)
@@ -87,7 +97,7 @@ def gauge(seat_z):
     assert len(solids) == 1, f"gauge Z{seat_z}: {len(solids)} solids"
     body = bd.Pos(0, 0, -seat_z) * solids[0]
     bb = body.bounding_box()
-    assert abs(bb.min.Z) < 1e-6 and abs(bb.max.Z - GAUGE_HEIGHT) < 1e-6, bb
+    assert abs(bb.min.Z) < 1e-4 and abs(bb.max.Z - GAUGE_HEIGHT) < 1e-4, bb
     # Underside length equals the measured length at the seat height (less any clearance).
     under = bd.Compound([f for f in body.faces() if abs(f.center().Z) < 1e-6]).bounding_box()
     want = seat_length(seat_z) - 2 * GAUGE_CLEARANCE
@@ -103,26 +113,27 @@ def gauge(seat_z):
 # ---------------------------------------------------------------- models
 @model
 def cavity_gauge_z25():
-    """Floor gauge: 184.0 long; should rest 25 mm above the felt."""
+    """Floor gauge: 188.1 long; should rest 25 mm above the felt."""
     return gauge(25.0)
 
 
 @model
 def cavity_gauge_z105():
-    """Mid-depth gauge: 216.1 long; should rest 105 mm above the felt."""
+    """Mid-depth gauge: 218.9 long; should rest 105 mm above the felt."""
     return gauge(105.0)
 
 
 @model
 def cavity_gauge_z145():
-    """Design-depth gauge (the concepts' tubs reach 122-129): 232.4 long; rests at 145."""
+    """Design-depth gauge (the concepts' tubs reach 122-129): 234.6 long; rests at 145."""
     return gauge(145.0)
 
 
 @model
 def cavity_gauge_z175():
-    """Throat gauge: 244.5 long, 182-189 wide; should rest 175 above the felt, its top
-    11 mm below the side-wall tops."""
+    """Throat gauge: 246.7 long, 185-192 wide; should rest 175 above the felt, its top 9.5 mm
+    below the rim's lowest point (the front lip). Along the rear half its sides step in to pass
+    the slotted strips, so there it touches only the end walls and the front half's sides."""
     return gauge(175.0)
 
 

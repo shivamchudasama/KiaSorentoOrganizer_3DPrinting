@@ -1,18 +1,24 @@
 """Cantilever swing-out tiered centre-console organizer, Kia Sorento 2026 India spec (MQ4, RHD).
 
 Concept 2 (`docs/references/Concept_Design_2.png`, brief in `design_brief.md`): a drafted
-lower tub that hangs in the bin, and an upper tray above it that swings 45 deg about one
+lower tub that rests in the bin, and an upper tray above it that swings 45 deg about one
 corner on an M5 pivot (heat-set insert in a boss of the lower tub, flanged printed bushing in
 the upper tray's corner lug).
 
-Sized to the scanned bin (`src/reference_bin_cavity/`, `docs/measurements.md` section 5). The
-lower tub's walls lean like the bin's (front 5 deg, rear 17 deg, sides 2 deg) and it is fitted
-`fit_clearance` inside the scanned cavity from its floor up to the throat; above the throat a
-collar flares out at 45 deg until it meets the rounded rim edge, and the tub rests on that
-flare (expect it to settle ~2-3 mm below its modelled height). Its top stands `top_above_rim`
-above the side-wall tops (the opening carried straight up), so the upper tray swings clear of
-the rim edge and of the front lip (196 above the felt). The upper tray's outline is the lower
-tub's outline at its top, inside the bin opening.
+Sized to the scanned bin (`src/reference_bin_cavity/`, `docs/measurements.md` sections 9 and
+11). The lower tub's walls lean like the bin's (front 5 deg, rear 17 deg, sides 2 deg) and it
+is fitted `fit_clearance` inside the scanned cavity from its floor up to the throat; above the
+throat a band flares out at 45 deg to the cavity (less the clearance), carried straight up
+from where the walls start to curl over. Along the rear half both side walls step in, leaning
+like the tub, to pass the slotted strips going down. The rim rests on the ledges under the
+bin's top, like the factory tray: on the wall step along the front wall and the front half of
+the side walls, and on the strips' shelf along the rear half, out to the walls above them less
+`ledge_gap`. Each strip's four tabs stand in notches in the rim, and the rim behind each notch
+hangs in the tab's slot as a hook, which locates the tub. Its top stands `top_above_rim` above the top of the section table (192.5), so that the upper
+tray swings `swing_clearance` over the rim crest, which rises to 197.8 along the rear half of
+the side walls (asserted; the deck beyond the crest is assumed no higher). The upper tray's
+outline is the lower tub's outline at its top, before the strip relief: it sits above the
+strips' tabs (194.15) and never passes them.
 
 Frame (mm, +Z up, lower tub floor on Z = 0):
   -X  front of the car (latch notch)        +X  rear of the car (lid hinge)
@@ -24,12 +30,14 @@ swings toward the passenger, opening the driver-side front of the lower tub. `mi
 = 0 mirrors every part across the car's centre line for LHD (fitted to the same bin).
 
 Z stack (closed):
-  0 ......... 46.5  lower tub (Z_RIM = LOWER_TRAY_HEIGHT - gap), its top 3 above the rim
+  0 ......... 46.5  lower tub (Z_RIM = LOWER_TRAY_HEIGHT - gap), its top 5 above RIM_Z
   46.5 ...... 48.0  bushing thrust flange: the axial gap the upper tray swings in
   48.0 ...... 72.0  upper tray (UPPER_TRAY_HEIGHT): needs ~29 mm under the closed lid,
                     which is not measured
 
-The scan is good to about +-2 mm: print `fit_test_ring` (collar and throat band) first.
+Print `fit_test_ring` (the lower tub's top down past the strips) first: it should drop onto
+the ledges with the tabs in its notches, level, its top `top_above_rim` above the section
+table's top (192.5), i.e. at 197.5.
 Process: FDM. Trays in PETG/ASA/ABS, bushing in nylon/POM/PETG, each printed as modelled.
 Check: cad model dfm "$ID" --process printing --technology fdm --build-volume 256x256x256
 """
@@ -48,9 +56,11 @@ import bin_geometry as bg  # noqa: E402
 TOTAL_HEIGHT = model.param("total_height", 72.0, min=40, max=120, unit="mm")
 LOWER_TRAY_HEIGHT = model.param("lower_tray_height", 48.0, min=25, max=90, unit="mm")
 UPPER_TRAY_HEIGHT = model.param("upper_tray_height", 24.0, min=15, max=40, unit="mm")
-TOP_ABOVE_RIM = model.param("top_above_rim", 3.0, min=-5, max=10, unit="mm")
+TOP_ABOVE_RIM = model.param("top_above_rim", 5.0, min=-5, max=10, unit="mm")
 FIT_CLEARANCE = model.param("fit_clearance", 1.5, min=0.5, max=4, unit="mm")
-BED_SIZE = model.param("bed_size", 256.0, min=200, max=400, unit="mm")   # the collar is capped 1 mm under it
+LEDGE_GAP = model.param("ledge_gap", 0.3, min=0.1, max=0.8, unit="mm")  # rim off the walls and tabs above the ledges
+SWING_CLEARANCE = model.param("swing_clearance", 1.0, min=0, max=5, unit="mm")  # upper tray over the rim crest
+BED_SIZE = model.param("bed_size", 256.0, min=200, max=400, unit="mm")   # the part is capped 1 mm under it
 FRONT_DRAFT = model.param("front_draft", 5.0, min=0, max=10, unit="deg")
 REAR_DRAFT = model.param("rear_draft", 17.0, min=0, max=25, unit="deg")
 SIDE_DRAFT = model.param("side_draft", 2.0, min=0, max=6, unit="deg")
@@ -62,9 +72,9 @@ SWING_ANGLE_DEG = model.param("swing_angle", 45.0, min=0, max=45, unit="deg")
 PIVOT_SCREW_DIA = model.param("pivot_screw_dia", 5.0, min=3, max=6, unit="mm")
 HEATSET_INSERT_OD = model.param("heatset_insert_od", 7.0, min=4, max=8, unit="mm")
 BUSHING_CLEARANCE = model.param("bushing_clearance", 0.3, min=0.1, max=0.6, unit="mm")
-FIT_RING_HEIGHT = model.param("fit_ring_height", 26.0, min=2, max=40, unit="mm")
 
 # Features (fixed by the brief; edit here if needed)
+RING_FROM_Z = bg.THROAT_Z - 3.0     # fit_test_ring: from here (bin height, under the strips) up
 AXIAL_GAP = 1.5                     # bushing thrust flange = gap between the trays
 RIM_FILLET = 1.0
 NOTCH_WIDTH, NOTCH_DEPTH, NOTCH_RADIUS = 36.0, 10.0, 3.5
@@ -138,7 +148,7 @@ RHD = bool(MIRROR_FOR_RHD)
 Z_RIM = LOWER_TRAY_HEIGHT - AXIAL_GAP               # lower tub top
 Z_SWING = LOWER_TRAY_HEIGHT                         # upper tray underside
 Z_BASE = bg.RIM_Z + TOP_ABOVE_RIM - Z_RIM           # bin height of the lower tub's underside
-Z_CHAMFER = bg.THROAT_Z - Z_BASE                    # tub top at the throat; the collar above
+Z_CHAMFER = bg.THROAT_Z - Z_BASE                    # tub top at the throat; the band above
 assert Z_BASE >= 1.0, "lower_tray_height reaches the bin floor"
 assert 0 < Z_CHAMFER < Z_RIM - 2, "the lower tub's top must be above the throat"
 TANS = tuple(math.tan(math.radians(a)) for a in (FRONT_DRAFT, REAR_DRAFT, SIDE_DRAFT, SIDE_DRAFT))
@@ -153,17 +163,40 @@ SLEEVE_H = LUG_THICKNESS + BUSHING_AXIAL_PLAY       # 20.9
 BUSHING_BORE = PIVOT_SCREW_DIA + 0.3
 SLEEVE_OD = LUG_BORE - BUSHING_CLEARANCE
 Z_SLEEVE_TOP = Z_RIM + AXIAL_GAP + SLEEVE_H         # screw head seat, 68.9
+FIT_RING_Z0 = RING_FROM_Z - Z_BASE
+assert FIT_RING_Z0 > FLOOR_THICKNESS, "the fit ring reaches the lower tub's floor"
 
 
 def inner_box(z):
-    """(x_front, x_rear, y_left, y_right) of the lower tub's cavity at height z."""
+    """(x_front, x_rear, y_left, y_right) of the lower tub's cavity at height z, before the
+    strip relief (side_wall_in has it)."""
     return TUB.bounds(z, WALL_THICKNESS)
+
+
+def relief(wall=0.0):
+    """The strip relief in the lower tub's frame: its outside (wall = 0), or the inside of a
+    wall `wall` thick that follows it. It leans like the side walls."""
+    return bd.Pos(0, 0, -Z_BASE) * bg.strip_relief(
+        FIT_CLEARANCE, Z_BASE - 2, Z_BASE + Z_RIM + 4, tan=TANS[2], z_ref=Z_BASE + Z_RIM,
+        wall=wall, mirror=BIN_MIRROR)
+
+
+def side_wall_in(x, z, side):
+    """|y| of the inner side wall on `side` at x, height z, the strip relief included (behind
+    the relief's front taper)."""
+    _, _, yl, yr = inner_box(z)
+    y = yr if side > 0 else -yl
+    if x >= bg.STRIP_FRONT_X - FIT_CLEARANCE:
+        d = bg.strip_line_d(x) + FIT_CLEARANCE + WALL_THICKNESS + (Z_RIM - z) * TANS[2]
+        y = min(y, side * bg.strip_y(d, x, side, BIN_MIRROR))
+    return y
 
 
 X_FRONT_IN, X_REAR_IN, Y_LEFT_IN, Y_RIGHT_IN = inner_box(FLOOR_THICKNESS)   # cavity at the floor
 # RHD: rear, passenger side; set from the walls at the boss top (the rear wall leans 17 deg,
-# so lower down the boss runs into the wall)
-_, _X_REAR_BOSS, _Y_LEFT_BOSS, _ = inner_box(Z_BOSS)
+# so lower down the boss runs into the wall), the side wall where the strip relief moves it in
+_, _X_REAR_BOSS, _, _ = inner_box(Z_BOSS)
+_Y_LEFT_BOSS = -side_wall_in(_X_REAR_BOSS, Z_BOSS, -1)
 PIVOT = (_X_REAR_BOSS - PIVOT_INSET, _Y_LEFT_BOSS + PIVOT_INSET)
 
 
@@ -216,25 +249,38 @@ def fdm_plastic(nylon=False):
 
 # ---------------------------------------------------------------- lower tub
 def cavity(z0, z1):
-    return TUB.loft(z0, z1, WALL_THICKNESS)
+    return TUB.loft(z0, z1, WALL_THICKNESS) - relief(WALL_THICKNESS)
 
 
 def mid_wall(z0, z1):
     """The tub's outline through the middle of its wall: clips what is fused to the wall."""
-    return TUB.loft(z0, z1, WALL_THICKNESS / 2)
+    return TUB.loft(z0, z1, WALL_THICKNESS / 2) - relief(WALL_THICKNESS / 2)
 
 
 def bin_clip():
-    """The scanned bin less the clearance, in the tub's frame, carried straight up past the
-    rim: the collar is cut to it."""
-    return bd.Pos(0, 0, -Z_BASE) * bg.cavity_loft(bg.THROAT_Z - 1, bg.RIM_Z, grow=-(FIT_CLEARANCE - 0.02),
-                                                  extend=20, mirror=BIN_MIRROR)
+    """The scanned bin less the clearance, in the tub's frame, carried straight up from a row
+    under the curl (bg.band_clip_z): the band above the throat is cut to it."""
+    return bd.Pos(0, 0, -Z_BASE) * bg.cavity_loft(bg.THROAT_Z - 1, bg.band_clip_z(Z_BASE + Z_RIM),
+                                                  grow=-(FIT_CLEARANCE - 0.02), extend=40,
+                                                  mirror=BIN_MIRROR)
+
+
+def ledge_rim():
+    """The rim on the ledges (bg.ledge_block), whole across the opening, in the tub's frame."""
+    return bd.Pos(0, 0, -Z_BASE) * bg.ledge_block(LEDGE_GAP, FIT_CLEARANCE, Z_BASE + Z_RIM,
+                                                  rear=FIT_CLEARANCE - 0.02, mirror=BIN_MIRROR)
+
+
+def tab_notches():
+    return bd.Pos(0, 0, -Z_BASE) * bg.strip_tab_notches(LEDGE_GAP, Z_BASE + Z_RIM, mirror=BIN_MIRROR)
 
 
 def outer_body():
-    """The tub up to the throat, then the collar: a 45 deg flare cut to the rim edge."""
-    collar = TUB.flare(Z_CHAMFER, Z_RIM) & bin_clip()
-    return one_solid(TUB.loft(0.0, Z_CHAMFER) + collar, "outer body")
+    """The tub up to the throat, then a band flaring out at 45 deg to the cavity; the strip
+    relief cut from both sides, and the rim on the ledges."""
+    band = TUB.flare(Z_CHAMFER, Z_RIM) & bin_clip()
+    body = TUB.loft(0.0, Z_CHAMFER) + band - relief()
+    return one_solid(body.fuse(ledge_rim()).clean(), "outer body")
 
 
 def notch_tool():
@@ -246,8 +292,8 @@ def notch_tool():
 
 
 def bed_trim(shape):
-    """Trim the rear of the collar's top to fit a BED_SIZE bed. The rear collar is the thick
-    one (the rear wall leans 17 deg, the rim edge flares further); the front one is ~2 mm."""
+    """Trim the rear of the band's top to fit a BED_SIZE bed (the rear band is the wide one:
+    the rear wall leans 17 deg and rounds over above the throat). Usually nothing to trim."""
     bb = shape.bounding_box()
     if bb.size.X <= BED_SIZE - 1:
         return shape
@@ -256,11 +302,15 @@ def bed_trim(shape):
 
 
 def lower_shell():
-    """Drafted tub, collar seated in the rim edge, latch notch, rounded rim."""
+    """Drafted tub, band, ledge rim, strip relief, latch notch, rounded rim; then the tabs'
+    notches (after the fillet: the hooks behind them are too thin to round)."""
     body = outer_body() - cavity(FLOOR_THICKNESS, Z_RIM + 2) - notch_tool()
     body = one_solid(body, "lower shell")
-    top = body.faces().filter_by(bd.Axis.Z).group_by(bd.Axis.Z)[-1]
-    return bed_trim(body.fillet(RIM_FILLET, [e for f in top for e in f.edges()]))
+    # along the strip relief the rim is one wall thickness wide: two rounds of half of it
+    # would meet in a full round, which the kernel refuses
+    r = min(RIM_FILLET, 0.45 * WALL_THICKNESS)
+    body = bed_trim(bg.fillet_top(body, Z_RIM, r))
+    return one_solid(body - tab_notches(), "lower shell")
 
 
 def pivot_boss():
@@ -299,7 +349,9 @@ def pivot_bores():
             cyl(SCREW_RELIEF_DIA / 2, z_insert - SCREW_RELIEF_DEPTH, z_insert + 0.01, PIVOT)]
 
 
-Y_PARTITION = Y_LEFT_IN + NARROW_BAY_WIDTH + WALL_THICKNESS / 2  # centre line
+# centre line: the narrow bay is NARROW_BAY_WIDTH wide at the floor by the pivot, where the strip
+# relief has moved the side wall in (it widens toward the front, where the relief ends)
+Y_PARTITION = -side_wall_in(PIVOT[0], FLOOR_THICKNESS, -1) + NARROW_BAY_WIDTH + WALL_THICKNESS / 2
 CORNER_FD = (X_FRONT_IN, Y_RIGHT_IN)                            # front, driver-side corner
 
 
@@ -325,10 +377,31 @@ def internal_walls():
     return walls
 
 
+def rib_end(y_edge, inset):
+    """How far rearward a floor rib whose outer edge is at y_edge (+Y side) runs before the
+    strip relief, moved in by `inset` at the floor, crosses that edge: the rib ends square
+    there, rather than in a sliver along the relief's shallow slant."""
+    t = bg.STRIP_RELIEF_TAPER
+    xs = bg.STRIP_FRONT_X - FIT_CLEARANCE - inset * (math.hypot(1.0, t) - t)
+    dz = (Z_RIM - FLOOR_THICKNESS) * TANS[2]
+
+    def face_y(x):
+        d = bg.strip_line_d(max(x, xs)) + FIT_CLEARANCE + inset + dz - max(0.0, xs - x) / t
+        return bg.strip_y(d, x, 1, BIN_MIRROR)
+
+    x = BIG / 2
+    while x > -BIG / 2 and face_y(x) < y_edge:
+        x -= 0.25
+    return x
+
+
 def floor_ribs():
-    """Longitudinal anti-slip ribs over the primary bay, clear of the corner pocket."""
+    """Longitudinal anti-slip ribs over the primary bay, clear of the corner pocket and, at
+    their rear ends, of the strip relief."""
     hw = Y_RIGHT_IN - FLOOR_RIB_MARGIN
-    region = bd.Pos(0, 0, -FLOOR_THICKNESS) * TUB.section(FLOOR_THICKNESS, WALL_THICKNESS + FLOOR_RIB_MARGIN)
+    inset = WALL_THICKNESS + FLOOR_RIB_MARGIN       # the floor less the margin, strip relief cut
+    slab = TUB.loft(FLOOR_THICKNESS, FLOOR_THICKNESS + 1, inset) - relief(inset)
+    region = bd.Pos(0, 0, -FLOOR_THICKNESS) * slab.faces().sort_by(bd.Axis.Z)[0]
     y_min = Y_PARTITION + WALL_THICKNESS / 2 + FLOOR_RIB_MARGIN
     region = (region & (bd.Pos(0, (y_min + BIG) / 2) * bd.Rectangle(2 * BIG, BIG - y_min).face())).faces()[0]
     cx, cy = CORNER_FD
@@ -338,7 +411,8 @@ def floor_ribs():
     while y + FLOOR_RIB_WIDTH / 2 <= hw:
         # square ends clear of the angled pocket wall: x + (cy - y) > cx + s over the rib
         x0 = max(cx + s - (cy - (y + FLOOR_RIB_WIDTH / 2)), -BIG)
-        strip = bd.Pos((x0 + BIG) / 2, y) * bd.Rectangle(BIG - x0, FLOOR_RIB_WIDTH).face()
+        x1 = rib_end(y + FLOOR_RIB_WIDTH / 2, inset)
+        strip = bd.Pos((x0 + x1) / 2, y) * bd.Rectangle(x1 - x0, FLOOR_RIB_WIDTH).face()
         for f in (strip & region).faces():
             ribs.append(bd.extrude(bd.Pos(0, 0, FLOOR_THICKNESS - 0.01) * f,
                                    amount=FLOOR_RIB_HEIGHT + 0.01, dir=(0, 0, 1)))
@@ -361,6 +435,57 @@ PEN_BLOCK_X0 = U_XF + PEN_BLOCK_FROM_FRONT
 SPLIT_RAIL_Y = U_CY + SPLIT_RAIL_DY
 CABLE_SLOT_YS = tuple(U_CY + dy for dy in CABLE_SLOT_DYS)
 assert X_DIV - PEN_BLOCK_X0 >= PEN_L + 2, "pen trough longer than its block"
+
+
+REAR_TRIM_SLOPE = math.tan(math.radians(39.0))     # the rear trim, up from the step's top
+
+
+def rim_obstacle_z(px, py):
+    """How high the bin's top stands at (px, py), or None inside its opening (docs section 11):
+    over the rear ledge (back to the step, its corners rounded) the ledge; behind the step the
+    rear trim, sloping up; beside the side walls their crest; past the front lip its crest.
+    The deck beyond the side walls is not measured: taken as no higher than their crest."""
+    bx_front, bx_rear, left, right = bg.walls(bg.RIM_Z, BIN_MIRROR)
+    between = left(px) <= py <= right(px)
+    if between and bx_front <= px <= bx_rear:
+        return None
+    if between and bx_rear < px <= bg.LEDGE_X:
+        r = bg.LEDGE_RADIUS
+        cx = bg.LEDGE_X - r
+        yl, yr = left(cx) + r, right(cx) - r
+        if px <= cx or math.hypot(px - cx, py - min(max(py, yl), yr)) <= r:
+            return bg.LEDGE_Z
+    if px >= bg.LEDGE_X:
+        return bg.CREST_TOP_Z + (px - bg.LEDGE_X) * REAR_TRIM_SLOPE
+    return bg.crest_z(max(px, bx_front))
+
+
+def swing_crest_z():
+    """The highest the bin's top stands under the upper tray, from closed to the hard stop: its
+    outline (the lower tub's outline at its top) sampled every 2 mm and 1 deg, at the points
+    outside the bin's opening."""
+    xf, xr, yl, yr = TUB.bounds(Z_RIM)
+    pts = []
+    for (x0, y0), (x1, y1) in (((xf, yl), (xr, yl)), ((xr, yl), (xr, yr)),
+                               ((xr, yr), (xf, yr)), ((xf, yr), (xf, yl))):
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / 2.0))
+        pts += [(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n) for k in range(n)]
+    top = 0.0
+    for a in range(int(SWING_MAX) + 1):
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        for x, y in pts:
+            dx, dy = x - PIVOT[0], y - PIVOT[1]
+            z = rim_obstacle_z(PIVOT[0] + dx * c - dy * s, PIVOT[1] + dx * s + dy * c)
+            if z is not None:
+                top = max(top, z)
+    return top
+
+
+SWING_CREST_Z = swing_crest_z()
+assert Z_BASE + Z_SWING >= SWING_CREST_Z + SWING_CLEARANCE, (
+    f"the upper tray swings over the rim crest at {SWING_CREST_Z:.2f} with "
+    f"{Z_BASE + Z_SWING - SWING_CREST_Z:.2f} mm: raise top_above_rim to "
+    f"{TOP_ABOVE_RIM + SWING_CREST_Z + SWING_CLEARANCE - Z_BASE - Z_SWING:.1f}")
 
 
 def coin_centres():
@@ -571,9 +696,9 @@ def cantilever_assembly_open():
 
 @model
 def fit_test_ring():
-    """The top FIT_RING_HEIGHT of the lower tub's shell: the collar that seats in the rim edge,
-    and the wall down past the throat."""
-    z0 = Z_RIM - FIT_RING_HEIGHT
+    """The top of the lower tub's shell down past the strips: ledge rim, tab notches, strip
+    relief, band, latch notch."""
+    z0 = FIT_RING_Z0
     ring = lower_shell() & box_between((-BIG, BIG), (-BIG, BIG), (z0, Z_RIM + 1))
     ring = bd.Pos(0, 0, -z0) * one_solid(ring, "fit ring")
     return finish(handed(ring), "fit_test_ring", LOWER_COLOR, fdm_plastic())

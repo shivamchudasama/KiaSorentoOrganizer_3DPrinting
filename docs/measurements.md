@@ -12,6 +12,10 @@ Section 5 holds the cavity sizes taken from those scans; they replace the estima
 
 A 3D model of the cavity built from these numbers is in `src/reference_bin_cavity/` (section 7). All three designs are sized to it (section 9).
 
+A sixth scan on 2026-11-30 (photogrammetry, aimed at the rim) found a slotted strip along the rear half of each side wall, the factory sliding tray's mount. It is now in the cavity model (section 10); the designs keep clear of it since 2026-12-06 (section 9).
+
+**On 2026-12-05 the bin was scanned with a Creality structured-light scanner (section 11). That scan now sets every number in the cavity model.** It is a 0.6 mm mesh of the whole bin; its walls sit within 0.1–0.4 mm of straight lines. It shows the iPhone consensus was 2–4 mm short and up to 3 mm narrow near the top. The 15 mm rounded rim edge the iPhone scans showed is not there: the walls run straight up to ≈ 190 and curl over in a small bead. The slotted strips stand 2.9–4.5 mm proud of the wall, and carry four tabs per side, each with a slot behind it (the factory tray's hooks go there). Sections 5–10 are kept as the record of the iPhone work; where section 11 changes them, they say so. On 2026-12-06 the three designs were adapted to it: they now step in past the strips and rest on the ledges under the bin's top, with the strips' tabs in notches in their rims (section 9).
+
 ## 1. Which car this is
 
 | Item | Value | Confidence | Source |
@@ -29,8 +33,8 @@ Because the cabin is shared with the global MQ4 facelift, aftermarket parts list
 - **Lid**: single-piece padded lid, wide enough for driver and passenger elbows ([photo 37](https://www.team-bhp.com/forum/attachments/official-new-car-reviews/2922710d1790830064-kia-sorento-review-2026_kia_sorento_interior_37.jpg)).
 - **Bin**: deep, roughly rectangular, slightly tapered walls, felt-lined floor ([photo 38](https://www.team-bhp.com/forum/attachments/official-new-car-reviews/2922711d1790830064-kia-sorento-review-2026_kia_sorento_interior_38.jpg)).
 - **Factory upper tray**: a removable shallow tray with a ribbed rubber mat. It sits at the top of the bin on ledges along the side walls and covers about half the opening's length. The other half stays open to the full depth.
-- Implication for the design: an organizer can either **replace the factory tray** (same ledges, full length or split) or be a **drop-in insert** that sits on the bin floor below/around it. The scans found no ledges (next bullet), so what the factory tray actually rests on is still unknown.
-- **The scans (section 6) do not confirm the side ledges.** All five were taken with the factory tray removed. Both side walls run smooth and straight from floor to rim, with no step of 2 mm or more. Photos taken during the scans show a row of slots along the top of the **front and rear** walls. The factory tray probably locates in those slots. The bin is also much deeper than "deep" suggested: 194 mm.
+- Implication for the design: an organizer can either **replace the factory tray** (same mount, full length or split) or be a **drop-in insert** that sits on the bin floor below/around it. There are no ledges (next bullet): the tray hangs on a slotted strip along the rear half of each side wall (section 10).
+- **The scans (section 6) do not confirm the side ledges.** All five were taken with the factory tray removed. Both side walls run smooth and straight from floor to rim, with no step of 2 mm or more. Instead, scan 6 (section 10) shows a **slotted strip just under the rim along the rear half of each side wall** (not on the front and rear walls, as these notes first guessed): four windows and two pairs of fins. That rear half matches the factory tray's half-length. The bin is also much deeper than "deep" suggested: 194 mm.
 - **The lid hinges at the rear.** In the TrueDepth scan the open lid stands up behind the rear rim.
 
 ## 3. Indirect size bounds (third-party, unverified)
@@ -64,29 +68,39 @@ Use calipers or a steel rule. Record in mm, with the car on level ground.
 
 A cheap shortcut is a cardboard mock-up of the opening, trimmed until it drops in. Then trace it, scan it, and scale it.
 
-The scans (section 5) have since covered items 1–5, 7 and 9. Still needed in the car: items 6 and 8, plus a tape check of items 1 and 2.
+The scans (section 5) have since covered items 1–5, 7 and 9. Still needed in the car: items 6 and 8. The Creality scan (section 11) has metric scale, so the tape check of items 1 and 2 is now a cross-check, not a correction.
 
 ## 5. Measured
 
 Numbers refer to the checklist above. Parameters are the `model.param` names in the design scripts (c1 = `concept_1_drop_in_tray`, c2 = `concept_2_cantilever`, c3 = `concept_3_bento`).
 
-Values marked *scan* come from the 2026-11-29 scans (section 6). They are the five-scan consensus the cavity model is built to (section 7). They are inner surfaces, with heights measured from the felt floor. **Rim** means the side-wall tops, 194 mm above the felt. The top ≈ 15 mm of every wall flares out into a rounded rim edge. The **throat** is the section just below that edge, 175 mm above the felt: it is the narrowest opening a part hanging from the rim has to pass. "Rear end" and "front end" widths are measured 70 mm either side of mid-length. Left and right are the car's; right is the driver's side (RHD).
+Values marked *Creality* come from the structured-light scan of 2026-12-05 (section 11) and are what the cavity model is built to (section 7); *iPhone* values are the five-scan consensus of 2026-11-29 (section 6), kept for the record. All are inner surfaces, with heights measured from the felt's mean surface. **Rim** is the crest of the bead the walls curl over into: 192.7 along the front lip, rising along the side walls from 193 at the front end to 197.8 at X = +124 (one plane, `bg.crest_z`), then climbing at the rear corners to the top of the step behind the rear ledge, 201.5. The section table stops at **192.5** (`RIM_Z`), just under the crest's lowest point; the designs' heights are set from it. The cavity model carries on up to the crest itself (section 7). The **throat** (175 mm above the felt) is kept as a reference height: the designs' tubs end there. "Rear end" and "front end" widths are measured 70 mm either side of the throat's mid-length. Left and right are the car's; right is the driver's side (RHD).
 
 | # | Measurement | Value (mm) | Sets |
 |---|---|---|---|
-| 1 | Opening length at rim / 20 mm below | *scan* ≈ 262 at the top of the rim edge / 245 at the throat (z = 175). Four scans are within 1 mm of 245 at the throat; the fifth reads 2.6 mm longer (section 6). | Every design's tub length, computed from the section table (section 9), less `fit_clearance` (1.5) per wall |
-| 2 | Opening width, front / rear | *scan* throat 189 / 182 (mid-length 186); top of rim edge ≈ 199 / 194. Wider toward the front, mostly because the driver-side wall angles out ≈ 2–3° in plan. TrueDepth shows the passenger-side wall straight, but the 11 mm LiDAR mesh shows it angling out ≈ 1.5° too (section 6). The model follows TrueDepth. | Every design's tub width, the same way. The tubs are rectangles, so the narrower rear end sets their width. |
-| 3 | Depth to felt floor, front / centre / rear | *scan* 196 (top of the front lip) / 194 (side-wall tops) / ≈ 200 (where the rear wall turns into the sloping rear trim). TrueDepth only: the LiDAR scans smooth the rim. The floor is flat. The car stood within 0.5–1.3° of level across the scans. | c1 `total_height` (71), c2 `lower_tray_height` + `upper_tray_height` (48 + 24), c3 `tray_depth` (65); each design's `top_above_rim` sets where its top sits relative to 194 |
-| 4 | Floor length × width | *scan* 174 × 175 (rear end) to 180 (front end). Wall drafts (range over the scans): **rear 17.2°** (16.3–17.3), front ≈ 5° (4.5–7.6), left ≈ 2° (1.7–2.9; the model keeps TrueDepth's ≈ 1.7°), right ≈ 1° (0.5–1.2). | `front_draft` (5°), `rear_draft` (17°), `side_draft` (2°) in all three designs; c3 `caddy_draft` (3.5°) for the caddy walls facing the saddle |
-| 5 | Side ledges: height below rim, width, length | *scan* none of 2 mm or more on either side wall. A row of slots runs along the top of the front and rear walls (photos only). | Nothing rests on ledges: the designs hang on the rim edge (section 9). c1 `side_reliefs` = 0 (the aftermarket tray's wall reliefs have nothing to clear). |
+| 1 | Opening length at rim / 20 mm below | *Creality* 246.7 at the throat; 252.2 at 185; 261.4 at 192.5, where the rear wall rounds over. *iPhone* 245 at the throat, ≈ 262 at a 194 "rim edge". | Every design's tub length, computed from the section table (section 9), less `fit_clearance` (1.5) per wall |
+| 2 | Opening width, front / rear | *Creality* throat 192.3 / 185.4 (mid-length 188.9); 196.0 / 189.2 at 192.5. A symmetric trapezoid: each side wall angles out 1.3–1.5° in plan. *iPhone* 189 / 182 at the throat, ≈ 199 / 194 at the rim edge. | Every design's tub width, the same way. The tubs are rectangles, so the narrower rear end sets their width. |
+| 3 | Depth to felt floor, front / centre / rear | *Creality* front lip crest 192.7 (level across the width); side-wall crest 193.1 at the front end to 197.6 at X = +110; at the rear the wall rounds over onto a ledge at 193–194, then a vertical step to the rear trim at ≈ 200. *iPhone* 196 / 194 / ≈ 200. | c1 `total_height` (71), c2 `lower_tray_height` + `upper_tray_height` (48 + 24), c3 `tray_depth` (65); each design's `top_above_rim` sets where its top sits relative to `RIM_Z` (now 192.5, was 194) |
+| 4 | Floor length × width | *Creality* 178.5 × 175.3 (rear end) to 180.8 (front end). Drafts: **rear 16.2°**, front 5.7°; the side walls stand upright from the floor to ≈ 50 mm, then lean out ≈ 3° (2.4° averaged from 45 to 175). *iPhone* 174 × 175–180; rear 17.2°, front ≈ 5°, sides 1–2°. | `front_draft` (5°), `rear_draft` (17°), `side_draft` (2°) in all three designs; c3 `caddy_draft` (3.5°) for the caddy walls facing the saddle |
+| 5 | Side ledges: height below rim, width, length | *Creality* the slotted strip along the rear half of each side wall (X 6 to the rear wall): three pads standing **2.9–4.5 mm** into the bin (deeper toward the rear), from a bevel at Z 177.6–187 up to a shelf at 188.2–190.7, parted by two 5.5 mm gaps, with fins down to Z 176.5 beside the gaps. On the shelf stand **four tabs per side**, 3.8–3.9 mm tall, with a **≈ 1.8 mm slot** behind each, down to the shelf (section 11, table there). No other ledge. | Nothing rests on ledges: the designs hang on the rim edge (section 9), which section 11 shows is not there. c1 `side_reliefs` = 0. c1 and the c2 lower tub run into the strips (section 9). The tabs and slots are where a tray can hook on. |
 | 6 | Factory tray L × W × H, wall, tabs | Not in scan (tray removed) | Reference only |
-| 7 | Corner radius at rim / floor | *scan* plan corners ≈ 3 (2–5); floor-to-wall fillet ≈ 3 (TrueDepth; the LiDAR scans round them to 10–20) | c1 `outer_corner_radius` (8), c2/c3 `corner_radius` (8 / 13): all larger than the bin's, so they clear its corners |
-| 8 | Lid clearance above rim; hinge/latch intrusion, hinge end | *scan* the hinge is at the **rear** end. Clearance under the closed lid is not measured (lid open in every scan). | c1 and c3 stop 1 mm below the side-wall tops, so they need none. c2 stands 3 mm above them and its upper tray 24 mm more: it needs ≈ 29 mm under the closed lid. |
-| 9 | Obstructions (USB, drain holes, latch catch, felt) | *scan* nothing of 2–3 mm or more inside the bin. The felt mat adds no measurable thickness. | Nothing to cut around |
+| 7 | Corner radius at rim / floor | *Creality* plan corners 7–8 at the front, 5–6 at the rear (model 6); the floor fillet is hidden by the felt (model 3). *iPhone* ≈ 3 / ≈ 3. | c1 `outer_corner_radius` (8), c2/c3 `corner_radius` (8 / 13): all larger than the bin's, so they clear its corners |
+| 8 | Lid clearance above rim; hinge/latch intrusion, hinge end | *scan* the hinge is at the **rear** end. Clearance under the closed lid is not measured (lid open in every scan). | c1 and c3 stop 1 mm below `RIM_Z`, so they need none. c2 stands 3 mm above it and its upper tray 24 mm more: it needs ≈ 29 mm under the closed lid. |
+| 9 | Obstructions (USB, drain holes, latch catch, felt) | *Creality* nothing on the walls except the strips. The felt mat waves ±2 mm, its front-left corner lifts ≈ 5 mm, it leaves a 1–4 mm gap along the right wall, and it has a 6 × 12 mm notch, ≈ 5 mm deep, at the foot of the rear wall on the centre line. | Nothing to cut around; keep a part's underside ≥ 2 mm off the felt's mean surface |
 
-**Cavity at the designs' depths.** 65–72 mm below the rim (122–129 mm above the felt), the cavity is ≈ 223–226 mm long and ≈ 178 (rear end) to 186 (front end) mm wide. The rear wall leans out 17.2°, so it costs ≈ 22 mm of length over those 72 mm. A tub with a 3.5–4.5° draft that matches the rim length will hit it. The whole bin is 194 mm deep, so the designs use only its top third. A drop-in insert standing on the floor could be up to ≈ 190 mm tall, less whatever clearance the lid needs. Every wall leans outward going up, so anything that fits the cavity can be lowered straight in.
+**Cavity at the designs' depths** (Creality). 122–129 mm above the felt, the cavity is ≈ 225–228 mm long and ≈ 179 (rear end) to 185 (front end) mm wide. The rear wall leans out 16.2°, so it costs ≈ 20 mm of length over the top 70 mm. Every wall leans outward going up, except that the side walls stand upright for the bottom ≈ 50 mm, so anything that fits the cavity can be lowered straight in. The slotted strips are the exception: their pad faces are 182.5 mm apart at the front end (X 10), 178.6 at X 70 and 173.6 at the rear end; anything wider must stay below Z 176.5.
+
+Cavity size by height above the felt (Creality, as modelled):
+
+| Height above felt | 0 | 25 | 45 | 85 | 125 | 145 | 175 (throat) | 185 | 192.5 (table top) |
+|---|---|---|---|---|---|---|---|---|---|
+| Length, front → rear | 178.5 | 188.1 | 195.7 | 211.1 | 226.7 | 234.6 | 246.7 | 252.2 | 261.4 |
+| Width, rear end / front end | 175.3 / 180.8 | 174.8 / 180.7 | 174.6 / 180.9 | 175.7 / 182.0 | 179.1 / 185.3 | 181.4 / 187.9 | 185.4 / 192.3 | 187.2 / 194.1 | 189.2 / 196.0 |
+| Width, mid-length | 178.1 | 177.8 | 177.8 | 178.9 | 182.2 | 184.6 | 188.9 | 190.7 | 192.6 |
 
 ## 6. Scans (2026-11-29)
+
+**Superseded by the Creality scan (section 11)**, which has metric scale and ≈ 10× the resolution. Against it, the median of these scans was 2–4 mm short at every height and up to 3 mm narrow near the top. The "outlier" scan 3 had the lengths right to within 1.5 mm. The meshes had also smoothed the rim bead into a 15 mm flare. Kept as the record of how the earlier model was made. The scan folders below were deleted on 2026-12-06.
 
 All five scans were made with the iPhone app "3D Scanner App" (v2.6) on an iPhone 17 Pro Max, with the factory tray removed and the lid open. Each folder holds one `<timestamp>/` capture; the app title is in quotes.
 
@@ -129,10 +143,10 @@ All five scans were made with the iPhone app "3D Scanner App" (v2.6) on an iPhon
 
 - **Length:** four scans lie within ≈ 2.5 mm of the median at every height. They spread ≈ 4 mm at 25 mm and under 2 mm from 105 mm up. Scan 3 reads 2–4 mm longer throughout and is outvoted.
 - **Width:** every LiDAR scan reads 1.5–2.7 mm wider than TrueDepth (the median 1.6–2.0 mm), so the model's side walls sit ≈ 1 mm further out than TrueDepth's.
-- **Shape:** all five scans show the same 16–17° rear wall. The TrueDepth front wall (4.5°) is the steepest of the five; the model's front wall leans ≈ 5° (median of the lengths). Every scan that sees the side walls end to end shows the bin widening toward the front, mostly on the driver side. The 11 mm mesh shows more taper: 7–8 mm wider at the front end than at the rear end over 120 mm, both walls angling out. TrueDepth shows ≈ 5 mm; the model keeps TrueDepth's taper.
+- **Shape:** all five scans show the same 16–17° rear wall. The TrueDepth front wall (4.5°) is the steepest of the five; the model's front wall leans ≈ 5° (median of the lengths). Every scan that sees the side walls end to end shows the bin widening toward the front, mostly on the driver side. The 11 mm mesh shows more taper: 7–8 mm wider at the front end than at the rear end over 120 mm, both walls angling out. TrueDepth shows ≈ 5 mm; the model keeps TrueDepth's taper, split equally between the two side walls (section 7).
 - **Scale:** the absolute scale relies on the phone and has not been checked against a ruler. Five captures and two sensors agree, which argues against a scale error, but a tape check of one length and one width is still worthwhile.
 
-Cavity size by height above the felt (consensus, as modelled):
+Cavity size by height above the felt (iPhone consensus, as modelled until 2026-12-05; the current table is in section 5):
 
 | Height above felt | 0 | 15 | 45 | 85 | 125 | 165 | 175 (throat) | 194 (rim edge) |
 |---|---|---|---|---|---|---|---|---|
@@ -142,19 +156,37 @@ Cavity size by height above the felt (consensus, as modelled):
 
 ## 7. 3D model of the cavity
 
-`src/reference_bin_cavity/sorento_armrest_bin_cavity.py` (`cad run` it). It uses the designs' frame: −X front, +Y driver's side, Z = 0 on the felt, XY centred on the throat. The model is a ruled loft through the consensus sections at 0, 25, 65, 105, 145, 175, 185 and 194 mm, with 3 mm corners and a 3 mm floor fillet. The section table is in `bin_geometry.py` beside it, which the three designs also import (section 9): a correction to the table resizes the cavity model, the gauges and every design together. Models:
+`src/reference_bin_cavity/sorento_armrest_bin_cavity.py` (`cad run` it). It uses the designs' frame: −X front, +Y driver's side, Z = 0 on the felt, XY centred on the throat. Since 2026-12-05 the model is a ruled loft through the Creality sections (section 11) at 0, 25, 45, 65, 85, 105, 125, 145, 160, 175, 180, 185, 188, 191 and 192.5 mm, with 6 mm corners (`corner_radius`) and a 3 mm floor fillet. The section table is in `bin_geometry.py` beside it, which the three designs also import (section 9): a correction to the table resizes the cavity model, the gauges and every design together.
 
-- `bin_cavity`: the air volume of the bin, ≈ 7.5 L. It is checked against each scan (meshes and point clouds up to 170 mm, raw scans by single-frame length):
-  - **TrueDepth:** points sit a median of 1.3 mm from the surface, with 90% within 3.1 mm. The end walls are within 0.3 mm; the side walls are ≈ 1.2 mm inside, because the model takes the wider LiDAR width.
-  - **LiDAR mesh 5 mm:** median 0.7 mm, 90% within 2.4 mm, every wall within 1.0 mm.
-  - **LiDAR mesh 11 mm:** median 0.9 mm, 90% within 2.4 mm, every wall within 1.6 mm.
-  - **LiDAR raw, scan 1:** lengths within 0.5 mm from 65 mm up, 1.5 mm short at 25 mm.
-  - **LiDAR raw, scan 3:** lengths 2.3–3.6 mm longer: the outlier.
-- `bin_shell`: the walls around the cavity, plus a flat deck at rim height. The wall thickness and the deck are not measured. Put a design in an assembly with it and run `cad model interference` to find where the design hits the bin.
-- `max_insert_envelope`: the cavity shrunk by `fit_clearance` (default 1.5 mm) on every wall and raised by it off the floor. This is the largest drop-in insert that still slides in. The scans disagree by up to ≈ 1.5 mm per wall, and near the front end the 11 mm mesh is up to ≈ 2 mm wider than the model. Keep `fit_clearance` at 1.5 mm or more until a tape check confirms the sizes.
+The scanned rows are kept as `SCANNED_SECTIONS`. The model uses `SECTIONS`, which is the same rows made symmetric about the throat's centre line: each row keeps its length and its width at each end, and the two side walls share the plan taper and lean equally. This followed the first gauge fit in the car (2026-11-30), and the Creality scan confirms the bin is symmetric (section 11). Its rows were already within ≈ 0.5 mm of symmetric. Models:
+
+- `bin_cavity`: the air volume of the bin from the felt up to the rim crest, 7.71 L (with the strips cut out). Checked against the Creality scan: 200k points on the walls between 20 and 192 mm sit a median of +0.03 mm from the model, 90% within 0.73 mm. Every wall's median in every height band is within 0.4 mm. The strips (pads, shelf, tabs, slots, fins and the upper wall behind the slots) are within 0.43 mm for 90% of their points (`tools/creality/s_validate_strips.py`); the gaps between the pads are the worst, 0.5 mm inside the real wall (the side wall's local bow). The model is slightly inside the real wall at the corners: the side walls bow ≈ 1 mm, and the model's lines are fitted to their middle. It is also slightly inside along the front lip above 186, where the bead starts.
+- `bin_shell`: the walls around the cavity up to the crest, plus a deck whose top follows the crest. The wall thickness and the deck are not measured. Put a design in an assembly with it and run `cad model interference` to find where the design hits the bin.
+- `max_insert_envelope`: the cavity shrunk by `fit_clearance` (default 1.5 mm) on every wall and raised by it off the floor, with the strips grown by it. This is the largest drop-in insert that still slides in. The scan's walls are within ≈ 0.5 mm of the model, so 1.0 mm would do. The felt (±2 mm, a lifted corner) argues for keeping a part's underside off the floor.
 - `bin_cavity_assembly`: the shell and the envelope together.
 
-Exports (STEP, STL and GLB) are in `exports/reference_bin_cavity/`. Not modelled: the lid and its clearance, the rim slots, the front lip and the rear trim above the rim.
+**Top: the rim crest** (since 2026-12-05). All three models end at the crest of the rim bead, not at a flat height:
+  - **Crest** (`bg.crest_z(x)`, level across the bin): along the front lip and both side walls it is one plane, Z = 195.32 + 0.0199 X (1.14°). That gives 192.8 at the front lip and 197.8 at X 124. Its fit to the scan's side crests is rms 0.05 mm, max 0.15, and the front lip, 192.7, lies on it. Toward the rear corners it climbs into the rear trim: 198.5 at X 128, 199.4 at 132, 200.8 at 136, and 201.5 at X 139, the top of the rear step. Left and right agree within 0.3 mm.
+  - **Above `RIM_Z`** (192.5) the cavity rises straight up from the 192.5 section. The side and front walls curl outward there, so all of that is air.
+  - **At the rear** the cavity reaches back over the ledge (rising from 192.5 to 193.9) to the step at X 139 (`bg.rim_rows`). The step's ends swing in toward the side walls, so its plan corners are 14 mm (`LEDGE_RADIUS`).
+  - **Upper wall behind the tabs:** it stands straight up to the crest instead of curling out, and the strip solids carry it there (`STRIP_WALL_TOP_Z`).
+  - **Checked against the scan** (`tools/creality/`, scan points above 192.5): along the front lip and the mid rear wall the model reaches at most 0.6 mm past the real surface, and along the side walls past 1 mm at only 12 points. Just above 192.5 at the rear corners and the rear end of the side walls it reaches up to 1.5 mm past it. That is the same corner and side-wall overlap the table rows have just below 192.5 (1.2–1.6 mm).
+  - **Asserts:** `check_crest` asserts the top in both `bin_cavity` and `max_insert_envelope`. `tools/crest_check_fault.py` shows it catches a cavity cut flat at `RIM_Z` and one without the rear ledge.
+
+**Wall step (the shallow ledge).** A ledge 0.5–0.8 mm wide runs along the front wall and both side walls, 7.85 mm under the crest and parallel to it (section 11). All three models carry it as a sharp step (`bg.step_z`, `bg.lower_rows`, `bg.upper_rows`): one loft of the lower walls and one of the upper walls, joined at the tilted step plane.
+  - **Below the step** the front and side walls carry on at their lean between the 180 and 185 rows.
+  - **Above the step** they stand upright, as in rows 188–192.5.
+  - **The rear wall** is the same in both lofts, so it has no step, as in the car.
+  - **In the envelope** the step rises by `fit_clearance`, as the material under it grows.
+  - **Before this change** a loft of level rows smeared the step into a 3 mm slope between rows 185 and 188, at the wrong height at both ends.
+  - **Checked against the scan:** within ±0.5 mm of the step, 90% of scan points are now within +0.31 mm of the model on the side walls (was +0.60) and +0.14 on the front wall (was +0.56). Cross-sections put the model's step at 186.3 where the scan has 186.0–186.5 (X −60), and at 187.1 where it has 187.0–187.5 (X −20).
+  - **Asserts:** `check_step` asserts it in `bin_cavity` and `max_insert_envelope`, and `tools/step_check_fault.py` shows it catches the smeared version.
+
+The gauges are unchanged: their bands end below the step.
+
+`bin_cavity`, `bin_shell` and `max_insert_envelope` also carry the slotted strips of sections 10–11 (pads, gaps, fins, tabs and the slots behind them). The crest is above every tab, so all three hold the tabs whole with their slots open to the top. `cavity_solid`, which the gauges use, has no strips. `bg.strip_envelope(clearance, z0, z1)` gives the strips' upright envelope, for a part that must pass them going down.
+
+Exports (STEP, STL and GLB) are in `exports/reference_bin_cavity/`. Not modelled: the lid and its clearance, the outward curl of the rim bead between 192.5 and the crest (the model's walls stand straight there, inside it), the rear trim beyond the step, the rounding of the strips' pad ends and tab corners (r ≈ 1–3 mm), and the felt's waviness.
 
 ## 8. Test print: cavity gauges
 
@@ -162,21 +194,25 @@ Before the designs are resized to the cavity model, four printed gauges check it
 
 Each gauge is an 8 mm band of the modelled cavity, cut at one of the measured heights of section 6, as a 2.4 mm ring with two cross ribs and a label ("Z 175", "< FRONT"). Its outer face *is* the modelled wall over that band. Every wall leans outward going up, so a ring lowered into the bin stops where its outer face meets the walls. If the model is right, it stops level, with its underside at its labelled height, and touches all four walls.
 
-| Gauge | Underside length × width at the cross rib (mm) | Underside should rest at (above felt) | Ring top below the side-wall tops | 1 mm of length moves it | 1 mm of width moves it | PETG |
+The gauges were regenerated from the Creality model on 2026-12-05; the table is theirs. Rings printed before that are 2–4 mm short and should rest ≈ 10 (Z25), 7 (Z105) and 6 (Z145) mm below their labels in the real bin. If you still have them, that is a quick check between the two scans.
+
+**Z175 and the strips.** Its band (175–183) reaches the slotted strips' fins (from 176.5) and pad bevels (from 177.6). Those stand 2.9–4.5 mm into the bin along the rear half, and a ring lowered from above has to pass them. Along the rear half (X > 4.5) its side walls step in to clear them by 1 mm (`STRIP_RELIEF`). There the ring does not touch the bin: Z175 checks the end walls and the front half of the side walls only.
+
+| Gauge | Underside length × width at the cross rib (mm) | Underside should rest at (above felt) | Ring top below the rim's lowest point (192.7) | 1 mm of length moves it | 1 mm of width moves it | PETG |
 |---|---|---|---|---|---|---|
-| `cavity_gauge_z25` | 184.0 × 177.2 | 25 | 161 | 2.6 mm | 41 mm | 33 g |
-| `cavity_gauge_z105` | 216.1 × 179.9 | 105 | 81 | 2.5 mm | 20 mm | 36 g |
-| `cavity_gauge_z145` | 232.4 × 182.3 | 145 | 41 | 2.5 mm | 15 mm | 37 g |
-| `cavity_gauge_z175` (throat) | 244.5 × 184.7 | 175 | 11 | 1.6 mm | 13 mm | 38 g |
+| `cavity_gauge_z25` | 188.1 × 177.8 | 25 | 160 | 2.6 mm | — (side walls upright) | 33 g |
+| `cavity_gauge_z105` | 218.9 × 180.4 | 105 | 80 | 2.6 mm | 11 mm | 36 g |
+| `cavity_gauge_z145` | 234.6 × 184.6 | 145 | 40 | 2.5 mm | 7 mm | 37 g |
+| `cavity_gauge_z175` (throat) | 246.7 × 188.9 | 175 | 10 | 1.9 mm | 6 mm (front half) | 39 g |
 
-"Moves it" is how far the rest height shifts for 1 mm of error in the cavity's length or width there; the ring sinks lower in a bigger bin. The side walls are nearly vertical (1–2°), so the ring's height is very sensitive to width and much less to length. That is why each reading below also checks which walls the ring touches.
+"Moves it" is how far the rest height shifts for 1 mm of error in the cavity's length or width there; the ring sinks lower in a bigger bin. The side walls lean only 0–3°, so the ring's height is more sensitive to width than to length. Z25 is the exception: there the side walls stand upright and only the length seats it. That is why each reading below also checks which walls the ring touches.
 
-**Print.** Flat, as exported (text up), PETG or PLA, 0.2 mm layers, no supports. The largest footprint is 251 × 191 mm (the Z175 ring's top); it needs a 256 mm bed. Start with `z175` (the throat, which decides whether a hanging tub fits) and `z145` (the concepts' tub depth).
+**Print.** Flat, as exported (text up), PETG or PLA, 0.2 mm layers, no supports. The largest footprint is 251 × 196 mm (the Z175 ring's top); it needs a 256 mm bed. Start with `z175` (the throat, which decides whether a hanging tub fits) and `z145` (the concepts' tub depth).
 
 **Test.** Leave the felt mat in, as in the scans: heights are measured from its top.
 
-1. Hold the ring level, "< FRONT" toward the front of the car (the console buttons), text up. Lower it into the bin and let go. Do not press it down: on 1–2° side walls it wedges easily. A light tap on the label is fine.
-2. Rest height: stand a steel rule on the felt through an open quadrant and read the ring's underside, once near the front end and once near the rear end. For `z175`, measuring from the ring top down from a rule laid across the side-wall tops is easier (11 mm expected).
+1. Hold the ring level, "< FRONT" toward the front of the car (the console buttons), text up. Lower it into the bin and let go. Do not press it down: on 0–3° side walls it wedges easily. A light tap on the label is fine.
+2. Rest height: stand a steel rule on the felt through an open quadrant and read the ring's underside, once near the front end and once near the rear end. For `z175`, measuring the ring top down from a rule laid across the front lip is easier (9.7 mm expected at the front end).
 3. Contact: slide a strip of printer paper (≈ 0.1 mm) down between the ring and each of the four walls. Note which walls grip it and which leave a gap; measure a gap with more paper strips or a feeler gauge.
 4. Photo of each ring seated, from above, with the rule in view.
 
@@ -189,38 +225,185 @@ Each gauge is an 8 mm band of the modelled cavity, cut at one of the measured he
 | Higher, **end walls** grip, sides gap | Bin is shorter: length = model length − Δz / (mm per 1 mm length). Each side gap adds that much width. |
 | Lower (Δz < 0), end walls grip | Bin is longer by |Δz| / (mm per 1 mm length), and wider by twice the side gap. |
 | Tilts (front and rear heights differ by more than ≈ 3 mm) | The drafts are off: the low end's wall leans out more than modelled. Note both heights. |
-| `z175` will not go in at all | The throat is smaller than 244.5 × 182–189 mm somewhere; note where it catches. |
+| `z175` will not go in at all | The throat is smaller than 246.7 × 185–192 mm somewhere, or the strips stand further in than 2.9–4.5 mm; note where it catches. |
 
-Example: `z145` rests 6 mm high, gripping the side walls, with 1 mm gaps at both ends. The width there is 182.3 − 6/15 ≈ 181.9 mm, and the length is 232.4 + 2 × 1 ≈ 234.4 mm at the height it rests (151 mm), against the model's 234.8 there.
+Example: `z145` rests 6 mm high, gripping the side walls, with 1 mm gaps at both ends. The width there is 184.6 − 6/7 ≈ 183.7 mm, and the length is 234.6 + 2 × 1 ≈ 236.6 mm at the height it rests (151 mm), against the model's 237.0 there.
 
 FDM usually prints outer sizes 0.1–0.3 mm oversize. That makes a ring sit a few millimetres high on width alone, so a ring a few millimetres high is still a pass. If a rule across the printed ring's rib reads more than 0.3 mm over the table's width, set `gauge_clearance` (mm off every face) and reprint, or subtract it from the result. The table's numbers are the model's, so report the raw readings: they convert straight into corrections of the section table in `bin_geometry.py`.
 
-Not tested by the gauges: the rounded rim edge above 183 mm, the deck around the opening, and the clearance under the closed lid (checklist item 8). A design with a flange on the rim still needs those measured.
+Not tested by the gauges: the rim bead above 183 mm, the slotted strips, the deck around the opening, and the clearance under the closed lid (checklist item 8). A design with a flange on the rim still needs those measured.
 
-## 9. The designs, sized to the scan (2026-11-30)
+## 9. The designs, sized to the scan (2026-11-30; seated on the ledges 2026-12-06)
 
-All three concepts now take their outer shape from the section table in `src/reference_bin_cavity/bin_geometry.py`, not from the 288 × 211 mm listing. Each concept keeps its layout. Its outside works like this:
+All three concepts take their outer shape from the section table in `src/reference_bin_cavity/bin_geometry.py` (since 2026-12-05 the Creality table, section 11), not from the 288 × 211 mm listing, and each keeps its layout. `exports/concept_*` hold these builds.
 
-- **Tub.** The tub runs from the part's floor up to the throat (175 mm above the felt). Its walls lean like the bin's: `front_draft` 5°, `rear_draft` 17°, `side_draft` 2°. `bin_geometry.fit_box` makes it the largest such box that stays `fit_clearance` (1.5 mm) inside every scanned wall. The narrower end sets each side wall, because the driver-side wall angles out toward the front.
-- **Collar.** Above the throat, the tub flares out at 45° until it meets the rounded rim edge, less the clearance, and follows that edge up to the part's top. This replaces the flange: **the part hangs on the rim edge**, which centres it like a countersink. Nothing rests on the deck, the front lip or the rear trim, none of which are measured. With 1.5 mm clearance and the rim edge's slope, expect the part to settle ≈ 2–3 mm below its modelled height.
-- **Bed.** At the top, the rim edge is ≈ 259 mm long. Each part's collar is trimmed at the rear to `bed_size` − 1 (255 mm), so every part fits a 256 mm bed. Only the top few millimetres of the rear collar become vertical.
-- **Frame.** Each design is modelled in the bin's frame: X = Y = 0 on the throat centre, and the part's underside at `Z_BASE` above the felt. To check a part against the bin, put it at `Pos(0, 0, Z_BASE)` in an assembly with `bin_shell`.
+**Why they changed on 2026-12-06.** Until then each part hung in the bin by a 45° collar above the throat, on the 15 mm rounded rim edge the iPhone scans showed. The Creality scan found no such edge (the walls run straight up to ≈ 190 and curl over in a small bead), so the collars had nothing to hang on. It also found the slotted strips standing 2.9–4.5 mm proud along the rear half of the side walls; the c1 tray, the c2 lower tub and the c3 frame ran into them by up to 7.6 mm (≈ 4,600–5,600 mm³ each). A first rework that day sat the parts on pads against the two end walls; it cleared the strips but did not use them. The parts now sit on the ledges under the bin's top, as the factory tray does.
 
-| Concept | Top | Underside (above felt) | Outside at the throat | Inside at the floor | Part size |
+**How each part sits now:**
+
+- **Tub.** From the part's floor up to the throat (175 mm above the felt) its walls lean like the bin's: `front_draft` 5°, `rear_draft` 17°, `side_draft` 2°. `bin_geometry.fit_box` makes it the largest such box that stays `fit_clearance` (1.5 mm) inside every scanned wall.
+- **Ledge rim.** The part's rim (`bg.ledge_block`) rests on the ledges under the bin's top: the wall step along the front wall and the front half of the side walls (`step_z`, 185.0 at the front wall to 187.5 at X 0), and the strips' shelf along the rear half (`strip_shelf_z`, 188.2 at X 6 to 190.7 at X 127, ≈ 0.6 mm above the step). Its sides are the walls above the step, `ledge_gap` (0.3 mm) in, and the upper wall behind the strips' slots, 0.3 mm off; below the shelf it keeps out of the strip relief, so it bears on the shelf's top. There is no ledge along the rear wall: there the rim keeps the band's clearance. Its underside is the measured ledge, so the part sits at its modelled height (the ledges are good to ≈ ±0.3 mm).
+- **Tabs and hooks.** Each strip's four tabs stand in notches in the rim (`bg.strip_tab_notches`, the tab 0.3 mm bigger all round, open below and above: the tabs show through the rim). Between each notch and the wall, the rim hangs down into the tab's slot to the shelf as a hook, 0.9–1.3 mm thick (each slot is 1.6–1.9 mm wide), 3.5–5.5 mm tall in c1 and c3. The notches locate the part along and across the bin to ±0.3 mm.
+- **Bearing.** Lowered 0.1 mm into the reference bin, the c1 tray bears on ≈ 615 mm² of the strip shelves, 90 of the side walls' step, 33 of the front wall's step and 24 at the front corners; c2 and c3 alike (c3 a little less: its wire notches cut the rim). The front wall's step is only 0.56 mm wide in the model (0.6–1.0 measured), so the rim bears on a strip ≈ 0.26 mm wide there (less `ledge_gap` than the step). Most of the load is on the shelves, which start at X 6, just behind mid-length.
+- **Band.** Above the throat the tub flares out at 45° to the cavity less the clearance, carried straight up from a row under the curl (`bg.band_clip_z`: 188, or 191 for a part whose top is 3 mm or more above it). Cut to the curling rows above 191 it would overhang too far to print and end in a knife edge (front lip 35°, rear edge 23° from level). It does not carry the part; the ledge rim grows out of it.
+- **Strip relief.** Along the rear half both side walls step in to pass the strips on the way down (`bg.strip_relief`): one plane face per side, 1.5 mm in front of a straight line that clears every pad (2.93 mm deep at X 6 to 4.50 at X 127, at most 0.4 mm in front of a pad), leaning like the side walls so the walls keep their thickness. At its front it turns out to the wall at 1 in 2 with 12 mm corners in plan (a sharp corner there made the rim fillet self-intersect). It cuts ≈ 0 mm into the tub's side at X 6, 1.7 at X 60 and 4.0 at X 120. Inside, the walls follow it at their thickness (`strip_relief(..., wall=)`).
+- **Height.** `top_above_rim` sets the top from `RIM_Z` (192.5): +1.5 for c1 and c3 (was −1), so the rim over the shelf, which rises to 190.9 at the rear, stays 3 mm thick (at −1 it was 0.8 mm at the rear corners, too thin to round or to carry); +5 for c2, whose upper tray must swing over the rim crest (below). At 194.0 c1 and c3 stand 1.3 mm over the front lip's crest and under the side walls' crest (193.1–197.8). The clearance under the closed lid is not measured.
+- **Bed.** Each part is capped at `bed_size` − 1 (255 mm) by trimming the rear of its rim: the rim reaches 255.0–255.6 mm, so ≤ 0.6 mm comes off.
+- **Printing.** The rim overhangs the walls below it: ≈ 1.8 mm along the front and the front half of the sides (prints without support), but 5–8 mm over the strips' shelf, where the pads leave no room to chamfer it. Print with support from the build plate under that flange (it lies outside the part: easy to remove). The printing check estimates ≈ 125,000 mm³ of support region per part.
+- **Frame.** Each design is modelled in the bin's frame: X = Y = 0 on the throat centre, the part's underside at `Z_BASE` above the felt. To check a part, put it at `Pos(0, 0, Z_BASE)` in an assembly with `bin_shell`, or run `tools/fit_check.py`.
+
+| Concept | Top (above felt) | Underside | Outside at the throat | Inside at the floor | Part size |
 |---|---|---|---|---|---|
-| c1 drop-in tray | 1 mm below the side-wall tops (`top_above_rim` −1) | 122 | 240.4 × 175.5 | 213.7 × 166.8 | 255 × 194.8 × 71 |
-| c2 lower tub | 3 mm above them (+3), so the upper tray swings clear of the rim edge and the 196 mm front lip | 150.5 | 240.7 × 175.7 | 225.1 × 168.8 | 255 × 198.4 × 49.5 |
-| c3 outer frame | 1 mm below them (−1) | 128 | 240.4 × 175.5 | 215.9 × 167.1 | 255 × 196.2 × 65 |
+| c1 drop-in tray | 194.0 (`top_above_rim` +1.5) | 123.0 | ≈ 243 × 178 | ≈ 218 × 170 | 255 × 197.6 × 71 |
+| c2 lower tub | 197.5 (+5) | 151.0 | 243.3 × 178.8 | 229.9 × 172.3 | 255 × 197.6 × 49.5 |
+| c3 outer frame | 194.0 (+1.5) | 129.0 | ≈ 243 × 178 | ≈ 220 × 170 | 255 × 197.6 × 65 |
 
-Layout changes the smaller tubs forced:
+Layout changes, per design:
 
-- **c1.** `front_bay_length` 62 → 50 and `trough_length` 104 → 70, so the 88.5 mm row of coin rings still fits. `side_reliefs` = 0: the listing's wall reliefs have no ledge to clear (item 5).
-- **c2.** The upper tray is now the lower tub's outline at its top (249 × 177, was 264 × 188); its bays are placed from its front wall. The pivot is inset 12 mm from the walls at the boss top, not the floor: the 17° rear wall would otherwise move it 14 mm in from the corner.
-- **c3.** The caddies follow the frame's walls: the front caddy's front wall leans 5° and the rear caddy's rear wall 17°. The walls facing the saddle keep `caddy_draft` 3.5°. The caddies are 119 × 176 and 126 × 176 (were 135.5 × 195) and are no longer interchangeable. Only the front caddy keeps the lid-latch relief. The rear caddy's end pocket is 45 mm (was 48) so its spine still carries the folded handle.
+- **c1.** `front_bay_length` 50 and `trough_length` 70 (set 2026-11-30, so the 88.5 mm row of coin rings fits). The coin rings stand against the channel wall where the relief moves it in furthest (the coin bay's rear end), and the mats follow the relieved floor. The rim fillet is capped at 0.45 × `wall_thickness` (1.08 mm). `side_reliefs` = 0 (the listing's wall reliefs have no ledge to clear).
+- **c2.** The upper tray is the lower tub's outline at its top before the relief (it stays above the strips' tabs, 194.15, and never passes them): 252.1 × 180.4. The pivot is inset 12 mm from the walls at the boss top, the side wall taken where the relief has moved it in; the narrow passenger bay is 45 mm wide at the pivot's X and widens toward the front. The floor ribs end square before the relief. The tray swings over the rim: closed to its 45° stop, the highest point of the bin's top under it is the side-wall crest, 197.68 (the rear ledge, 193.9, where its corner swings back past the rear wall; the deck beyond the side walls is not measured and taken as no higher than their crest). Its underside is at 199.0, so `swing_clearance` (1.0) is met with 1.32; the script asserts it and says what `top_above_rim` would be needed. That made c2 2 mm taller in the bin than before (+5); the 29 mm the closed upper tray needs under the lid is still not measured. Two inner rim edges along the driver-side strip zone take no round and stay sharp (`bg.fillet_top` reports them).
+- **c3.** The caddies are sized so that each lip recess keeps `RIM_MIN` (2.5 mm) of frame rim outside it at the top (the frame's wall and the caddy's lip are both 2.5 mm, so the rim outside a recess is only what the band adds: ≈ 0.5 mm at the front). Along the relief that narrows the rear caddy: ≈ 114 × 173 (front) and 121 × 160 (rear) at the rim, were 119 × 176 and 126 × 176. The rear caddy's end pocket is now 39.5 mm (was 45), the most that leaves its spine the folded handle's rest pads. The saddle relief, which clears the saddle top between the two recesses, is split in two halves as wide as each recess (one box as wide as the front recess left a 0.04 mm sliver of rim beside the relief). The frame's rim now takes its full 1 mm round everywhere.
 
-All parts pass `cad model dfm --process printing --technology fdm --build-volume 256x256x256`. In the bin, a check of every part at its modelled height finds no overlap with the scanned walls. The c3 TPU liners still fail on hairline slivers of their hatch tread, as they did before this change.
+**Checks (2026-12-06).**
 
-**Before printing a full part,** print its `fit_test_ring`: the top 22–26 mm, from the collar down past the throat. It should drop in and rest on the rim edge, level, ≈ 3–4 mm below the side-wall tops for c1 and c3, and ≈ 0–1 mm above them for c2. If it rests higher, the rim edge is smaller than the scan; if it drops in loose, it is larger. Correct the section table, not the designs.
+- `tools/fit_check.py c1 c2 c3`: every part at its modelled height in the reference cavity model (step, ledge, crest, strips; the deck beyond the crest taken as no higher). No overlap with the walls or the strips, nor with what lies under the strips (pads up to their shelf, tabs up to their tops), which the part would pass through on its way down. Lowered 0.1 mm, the c1 tray, the c2 lower tub and the c3 frame bear only on the ledges (areas above), nowhere else. Planted faults (the part moved 2.5 mm back and 1 mm down; 2 mm sideways; the open upper tray 1.5 mm lower) all show up.
+- `cad model interference` on every assembly, and on both poses of `bento_assembly`: no two parts share volume.
+- `cad model dfm --process printing --technology fdm --build-volume 256x256x256`: every printed part passes except the c3 TPU liners, which still fail on hairline slivers of their hatch tread, as before. Warnings left: the rim's overhang over the shelf (support, above), thin raised tread (emboss height) on the mats and the c2 floor ribs, and the nylon bushing's warping risk. The hooks are the thinnest walls, 0.9 mm.
+
+**Before printing a full part,** print its `fit_test_ring`: the top of the part from bin height 172 (under the strips) up, 22 mm tall for c1 and c3 and 25.5 for c2. It should drop in past the strips, with the tabs going into its notches and the hooks into the slots, and rest on the ledges all round, level and without rocking, its top at the height in the table. If it will not go down over the tabs, or it rocks, the strips are not where the scan has them; if it drops past the front step, the step is narrower than 0.6 mm (reduce `ledge_gap`). Correct the section table or the strip numbers, not the designs.
+
+## 10. Scan 6: the slotted strips under the rim (2026-11-30)
+
+**Revised by the Creality scan (section 11):** the strips are where this section puts them, but they stand 2.9–4.5 mm *proud* of the wall (not flush). Their face reaches down only to Z ≈ 177.6 (fins to 176.5), and their tops carry four tabs per side with a slot behind each. The "windows" are markings, not openings. There is no 4–8 mm flare in the front half: the side walls there run straight up to the bead. The model now follows section 11; this section is the record of how the strips were found. The scan folder and `ArmRestScan_6.zip` were deleted on 2026-12-06; the analysis scripts are in `tools/scan6/`.
+
+A sixth capture aimed at the top of the bin, with the factory tray removed and the lid open: `ArmRestScan_6/2026_11_30_23_13_20/` (from `ArmRestScan_6.zip`). It was made in the 3D Scanner App's Photo mode on the same iPhone 17 Pro Max and contains:
+
+- 55 photos (`IMG_*.HEIC`, 4032 × 3024, main 24 mm-equivalent lens);
+- their camera poses (`poses.json`);
+- a photogrammetry mesh (`textured_output.obj`, 39k vertices, ≈ 2.5 mm triangles). `download_model.zip` holds the same mesh.
+
+**What it is good for.** The top of the bin only, and for shape and position, not size:
+
+- **Its scale is off.** The mesh is ≈ 0.90 times the size the other five scans agree on: side-wall tops 175 mm above its felt (194), front lip 175 (196), console deck 136–140 (157), throat length ≈ 220 (245). Photo mode has no metric reference. The camera poses share the mesh's scale, so the photos still project onto it exactly.
+- **Below ≈ 150 mm it is not usable.** The black walls are poorly reconstructed:
+  - the floor waves by ±10 mm;
+  - the rear wall reads 20–28° (17° in every other scan);
+  - patches are missing;
+  - the walls are warped, so no single scale fits: the end walls spread 0.24 mm per mm of height, against 0.40 in the model.
+
+  Fitting a scale to the cavity model does not converge. **The scan changes none of the section table's numbers.**
+- **The top is good.** The rim, the deck and the strips are textured, and the mesh lines up with the photos there.
+
+**Method.**
+
+1. The mesh was levelled on its felt (1.2° tilt) and squared to its walls in plan.
+2. It was mapped into the model frame locally at the top: scale 1.10, heights anchored on the side-wall crests (= 194), X on the near-vertical front wall. This is good to ≈ ±2–3 mm near the rim.
+3. Wall positions were read from the mesh in thin height bands.
+4. The windows and fins were read from the photos. X and height rulers on the walls, and probe grids in a fin's own plane, were projected onto the photos through the app's camera poses.
+
+**Findings.**
+
+- **The slots are on the side walls.** These notes first guessed the front and rear walls. Each side wall has a slotted strip along its rear half, the same on both sides (mirrored). It is the mount of the factory sliding tray, which covers about half the opening (section 2).
+- **Strip:** from X ≈ +6, just behind mid-length, back into the rear wall, and from the throat (Z 175) up to Z ≈ 191. Its face continues the side wall straight up from the throat. **Along the strip there is no rounded rim edge below 191**; the wall curls over into the rim only above it.
+  - In the front half, the side walls flare out 4–8 mm between 165 and 190, as modelled.
+  - Beside the strip they move 2 mm or less.
+- **Windows:** four per strip, at Z ≈ 180–189 and X ≈ 11–38, 49–68, 75–97 and 111–127 (±3 mm). Their depth is not visible; they look open behind.
+- **Fins:** a pair of thin fins about 8 mm apart between windows 1–2, and another between windows 3–4, at X ≈ 38/46 and 97/105. They run from the strip down to the throat line and end on it (tips at Z ≈ 174–175), so they reach no further into the bin than the strip's face.
+- **Sides:** the photos place the driver-side features 5–6 mm further back than the passenger-side ones. That is within the scan's registration error, so the model uses the mean for both sides.
+- Nothing else of 2–3 mm or more shows on the side walls.
+
+**In the model.**
+
+- `bin_geometry.py` holds the numbers (`STRIP_*`).
+- `slot_strips(grow, mirror)` returns the two strips as solids: each face is the side wall at the throat carried straight up to 191, filling the rim edge's flare behind it.
+- `strip_windows()` returns the window pockets, with an assumed depth of 3 mm.
+- `bin_cavity` is `cavity_solid` less the strips plus the windows, `bin_shell` gains the strips, and `max_insert_envelope` subtracts the strips grown by `fit_clearance`. The cavity's volume barely moves: 7.4995 → 7.5006 L, because the windows add back about what the strips remove.
+- `cavity_solid` (used by the gauges) and `bg.cavity_loft` (used by the designs) are unchanged. The gauges are unaffected: Z175's 8 mm band would differ by 0.3 mm or less.
+
+**What it does to the designs.** `tools/fit_check.py` now also reports overlap with the strips.
+
+- The c1 tray, the c2 lower tub and the c3 frame each run into both strips by up to **2.9 mm**, along the strips' whole length, at Z 187–191. That is their 45° collar above the throat, which follows a rounded rim edge that is not there.
+- In the car each would rest on the strip tops, ≈ 3 mm higher than modelled, instead of on the rim edge. Their `fit_test_ring`s would show it.
+- No other part touches the strips.
+- The fix is to cut the strips, grown by `fit_clearance`, out of each collar. Each part would then hang on the rim edge along the front half and the end walls. Not done yet.
+- *Superseded:* the Creality scan found no rim edge to hang on. Since 2026-12-06 the parts step in past the strips' full depth and rest on their shelf and on the wall step, the tabs in notches (section 9).
+
+**To check with a rule:** where the strip starts (X ≈ +6, i.e. ≈ 116 mm forward of the rear wall at the throat), its top height (≈ 3 mm below the side-wall tops), the window positions, and whether the fins stand proud of the strip's face anywhere.
+
+## 11. Creality structured-light scan (2026-12-05)
+
+A professional scan of the empty bin (lid open, factory tray removed), made with a Creality structured-light scanner using positioning markers. It is in `OriginalScan/`: `B3D LABS.zip`, which holds all the files below, and the `.ply` extracted beside it as `B3D LABS/B3D LABS/Mesh_20261205190306/` (the other files were removed on 2026-12-06; extract the zip in place to get them back). **It sets every number in the cavity model since 2026-12-05.** Analysis scripts: `tools/creality/` (its `README.md` gives the order; caches and images go to the git-ignored `tmp/creality/`).
+
+**Files.** One mesh, exported four ways, all identical (checked vertex by vertex):
+
+| File | Format | Content |
+|---|---|---|
+| `Mesh_20261205190306.ply` | binary PLY | 492,777 vertices with normals, 987,182 triangles (the compact copy; the scripts read this one) |
+| `Mesh_20261205190306.stl` | binary STL | the same triangles |
+| `Mesh_20261205190306.obj` | text OBJ | the same vertices (to 0.001 mm), normals and faces |
+| `Mesh_20261205190306.asc` | text point cloud | `x y z nx ny nz` per vertex, the same vertices and normals |
+| `Mesh_20261205184535_B3D_LABS_1.mtl` | material | a flat colour only, from an earlier export (no texture anywhere) |
+
+Units are mm. Triangles are 0.6 mm on average (0.1–1.5). The mesh is one surface of 986,933 faces plus 167 specks of up to 26 faces, which were dropped. It is open: the opening, the round marker spots (≈ 10 mm holes in the walls) and a few gaps were not closed, and nothing was filled in. Coverage, as the share of 0.5 mm cells on each wall that hold a surface: front 46%, right 59%, left 69%, rear 82%. The gaps are patches and marker spots spread over the walls, and the front-left floor corner is missing. Every section row below still has ≥ 60 mm of each end wall and ≥ 100 mm of each side wall. Five pentagonal blocks (≈ 30 mm across, 15–18 mm tall) stand on the felt: tracking aids for the scan, not part of the bin, and left out.
+
+**Frame.** The scan's own axes are arbitrary.
+
+1. The felt floor plane was fitted (0.7 mm RMS; the felt waves ±2 mm) for +Z and Z = 0.
+2. The vertical was then rolled 0.38° about the bin's length. With the felt alone as level, the two side drafts differed (3.5° / 2.7°) and so did the rim crests (1.5 mm). The 0.38° roll makes both drafts 3.1° and both crests equal to within 0.3 mm, and the front lip level to 0.1 mm. So the bin is symmetric, and the felt lies 0.3° off across it.
+3. Yaw squares the side walls; X = Y = 0 is the throat's centre at Z = 175.
+4. The front is the end with the shallow wall, as in every earlier scan. The rotation is proper (no mirror), and the left wall is the steeper one, as in TrueDepth.
+
+The transform from the raw scan coordinates to the model frame, `p_model = M · p_raw` (`tools/creality/raw_to_model.txt`):
+
+```
+ 0.393807   0.725298  -0.564676  -148.385491
+-0.919137   0.317489  -0.233211    14.234430
+ 0.010131   0.610855   0.791678   459.245808
+```
+
+**Method.** Exact plane sections of the mesh every 1 mm. End walls are means over |Y| < 50. Each side wall is a straight line fitted over its middle part; the residuals are 0.03–0.4 mm. Above the throat the side lines are fitted to the front half only (the strips occupy the rear half), with the throat's plan slope held. The rim, strips and corners were read from vertical sections and from maps of each wall's innermost surface on a 0.5 mm grid.
+
+**Against the iPhone model** (section 6), lengths and mid-length widths in mm:
+
+| Height above felt | 25 | 105 | 145 | 175 |
+|---|---|---|---|---|
+| Length, Creality | 188.1 | 218.9 | 234.6 | 246.7 |
+| Length, iPhone model | 184.0 | 216.1 | 232.4 | 244.5 |
+| Length, iPhone scan 3 (the outvoted "outlier") | 186.6 | 219.2 | 234.7 | 247.1 |
+| Width, Creality | 177.8 | 180.4 | 184.6 | 188.9 |
+| Width, iPhone model | 178.1 | 181.1 | 183.4 | 185.7 |
+
+The iPhone median was 2–4 mm short at every height; scan 3 was right within 1.5 mm. Widths agree within 1 mm up to 145. At the throat the iPhone model was 3.2 mm narrow: it had taken TrueDepth's width there because the meshes smoothed the top.
+
+**Findings.**
+
+- **Walls.** The front wall leans 5.7° and the rear 16.2° (16.0–16.5 by method), both straight to ≈ 180. The side walls stand **upright for the bottom ≈ 50 mm**, then lean out ≈ 3°: the bin is 177.8 wide from 15 to 45 mm and 188.9 at the throat. In plan each side wall angles out 1.2–1.5° toward the front; the bin is 7 mm wider at the front end than at the rear end. The side walls also bow ≈ 1 mm (in at mid-length), and step out at a shallow ledge. The ledge also runs along the front wall, parallel to the rim crest and 7.85 mm under it: Z = 187.47 + 0.0199 X, so 185.0 at the front wall (measured 184.8–185.8) and 187.5 at X 0. It was fitted at 64 side-wall sections from X −118 to 2 (rms 0.33 mm). At it each wall steps out 0.5–0.8 mm (median 0.62; front wall 0.6–1.0). Below it the wall leans out ≈ 0.1 mm per mm of height, and above it the wall stands upright to the rim. Along the rear half the strips' pads stand in front of it, their shelf 0.3–0.6 mm above it. The rear wall has no step.
+- **Rim.** There is **no rounded rim edge**. The side and front walls run straight up to ≈ 190, then curl outward in a bead a few millimetres in radius. The crest is 192.7 along the front lip (level). Along the side walls it rises steadily from 193.1 at the front end to 197.6 at X = +110 (≈ 1.2° against the felt). The rear wall rounds over from ≈ 180 (X 125 at 180, 131.6 at 191, 135 at 192.5) onto a ledge at Z 193–194 that reaches X ≈ 139. A vertical step there rises to 201.5 (X 139), and from its top the rear trim slopes up at ≈ 39°. The iPhone scans' "262 × 194–200 rim edge, 15 mm high" was that bead and ledge smoothed together. The side crests lie in one plane with the front lip, Z = 195.32 + 0.0199 X (rms 0.05 mm over X −124 to 122), and climb at the rear corners to the step's top. The section table stops at 192.5, just under the lowest crest. The cavity model goes on up to the crest (section 7).
+- **Corners.** Plan corners are 7–8 mm at the front and 5–6 at the rear; the model uses 6. The floor fillet is hidden by the felt.
+- **Felt.** It waves ±2 mm, its front-left corner lifts ≈ 5 mm, and it leaves a 1–4 mm gap along the right wall. It has a 6 × 12 mm notch, ≈ 5 mm deep, at the foot of the rear wall on the centre line. Z = 0 is its mean surface.
+- **Slotted strips** (both sides alike: left and right agree within 0.3 mm; values ±0.3 mm). Depths below are into the bin from the side wall's line at the throat (`d` in `bin_geometry.py`); |Y| is the distance from the bin's centre line.
+  - **Pads.** Three pads, at X 6–38.4, 44–93.5 and 99 to the rear wall. Their faces stand 2.93→3.08, 3.10→3.66 and 3.83→4.50 mm into the bin (each linear along its pad; deeper toward the rear, ≈ 4.5 by X 127). The pad faces are 182.5 mm apart at X 10, 178.6 at X 70 and 173.6 at X 127.
+  - **Bevel.** Each pad's underside bevels from the wall line at Z 177.6 to its face at ≈ 187 (≈ 20° from vertical).
+  - **Shelf.** Each pad's top is a flat shelf, from its face back to the upper wall. It rises toward the rear like the rim crest: Z = 188.06 + 0.0206 X (188.2 at X 6, 189.5 at X 70, 190.7 at X 127).
+  - **Gaps and fins.** The two 5.5 mm gaps (X 38.4–44 and 93.5–99) go down to the wall surface. The pad end on each side of each gap (fins at X 36.6–38.4, 44–46.2, 91.8–93.5 and 99–101.3) reaches lower, to Z 176.5, 0.8 mm behind the pad's face. These are the "fin pairs" scan 6 saw.
+  - **Tabs and slots.** Four tabs per side stand up from the shelf, 0.6–0.8 mm behind the pad's face and 2.2–2.6 mm thick. Behind each, a slot 1.6–1.9 mm wide runs down to the shelf, between the tab's back and the upper wall. These are the "high bars" of the strips' tops; the "notches" are the open shelf between them. The scanner under-reads a groove this narrow, so take the slots as ≈ 1.8 wide and their floors as the shelf, and size a hook to ≤ 1.2 mm thick.
+
+    | Tab | X | Length | Top Z | Shelf (slot floor) Z | Tab face \|Y\| | Tab back \|Y\| | Slot back \|Y\| | Slot width |
+    |---|---|---|---|---|---|---|---|---|
+    | 1 | 12.7–35.2 | 22.5 | 192.45 | 188.3–188.8 | 91.95→91.40 | 94.11→93.56 | 96.12→95.32 | 1.9 |
+    | 2 | 47.7–62.8 | 15.1 | 193.10 | 189.0–189.4 | 90.80→90.43 | 93.20→92.83 | 94.88→94.35 | 1.6 |
+    | 3 | 73.9–88.8 | 14.9 | 193.55 | 189.6–189.9 | 89.86→89.49 | 92.05→91.68 | 93.95→93.43 | 1.8 |
+    | 4 | 102.8–117.4 | 14.6 | 194.15 | 190.2–190.5 | 88.43→88.08 | 91.07→90.72 | 92.93→92.42 | 1.8 |
+
+    |Y| values are at the tab's front → rear end (the wall tapers in toward the rear). Tab 4's slot is resolved on the right side only (on the left the scan fills it). The tabs stand 3.8–3.9 above the shelf; their tops and ends are rounded (r ≈ 1–3), which the model keeps square.
+  - **Upper wall.** Above the shelf, the side wall behind the slots stands up to 1 mm further in than the section table's wall line toward the rear (the table's lines above the throat are fitted to the front half). The model carries it with the strips (`STRIP_WALL_D`), so the slots have their real width. It runs straight up to the rim crest, 195.4–197.8 along the strips, rather than curling out (`STRIP_WALL_TOP_Z`).
+  - **Windows.** Scan 6's windows are low-return patches on the pad faces. Every scan point there lies on the face, with nothing behind, so they are markings or texture, not openings.
+
+  The first reading of the strips (2026-12-05) took each pad as one 3.2 mm block up to Z 194 and missed the tabs and slots; it filled the slots solid, 2.3–4.6 mm off the scan there. `tools/creality/s_*.py` (crops, sections, height map, fit, validation) are the measurement behind this list.
+
+**In the model.** `bin_geometry.SCANNED_SECTIONS` holds the rows (at 0, 25, 45, 65, 85, 105, 125, 145, 160, 175, 180, 185, 188, 191 and 192.5 mm), with `RIM_Z` 192.5 and `CORNER_RADIUS` 6. The rim crest above them is `CREST_LINE`/`CREST_REAR` (`crest_z(x)`), and the rear ledge is `LEDGE_Z`, `LEDGE_X` and `LEDGE_RADIUS` (`rim_rows`). The wall step is `STEP_LINE` (`step_z(x)`), modelled with `lower_rows()`, `upper_rows()` and `under_step()`. `slot_strips()` models the pads, bevels, gaps, fins, tabs, the slots behind the tabs and the upper wall behind them; `strip_shelf_z(x)`, `strip_wall_d(x)` and `strip_y(d, x, side)` place a part against them; `strip_envelope()` gives their upright envelope. The window pockets are gone. The built `bin_cavity` sits a median of 0.03 mm from the scan, 90% of points within 0.73 mm (section 7). The Z175 gauge is relieved around the strips (section 8). Since 2026-12-06 the designs rest on the strips' shelf and the wall step, the tabs in notches in their rims (section 9).
+
+**Still worth checking in the car:** one length and one width with a rule, as a cross-check of the scanner's scale; the strips' depth (2.9–4.5 mm) and a tab slot's width (≈ 1.8 mm, a feeler gauge); and the clearance under the closed lid (checklist item 8).
 
 ## Sources
 
