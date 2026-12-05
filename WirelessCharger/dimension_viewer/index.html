@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charger Organizer Dimensions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical check of a 3D-print file, read by its maker
+   IDEA a dimensioned drawing sheet you can turn in your hands, with the revisions marked in colour
+   PICTURE the real mesh in 3D, each change in its own colour, the printed part as a white outline
+   COLOUR deep green field, lime-white part; amber, blue, violet, pink for the four changes; coral for the selected wall
+   TYPE Inter Tight 700 + Inter
+   LAYOUT laptop: title and figures across, viewer left, dimension table right; phone: title, viewer, controls, table */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08140f);--ink:light-dark(#101814,#e8efe9);--mute:light-dark(#4d5c55,#9fb1a7);--rule:light-dark(#d9e2dc,#21332b);--g:#00463c;--g2:#0a5a4d;--lime:#e6f5c8;--coral:#ff6f59;--row:light-dark(#f2f7ef,#10241d);
+--c1:#ffb000;--c2:#2fb8ff;--c3:#b48cff;--c4:#ff6fb0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.top{background:var(--g);color:#fff;padding:clamp(20px,3vw,36px) max(4vw,16px) 0}
+h1{font-size:clamp(28px,4vw,44px);text-wrap:balance;max-width:26ch}
+.lede{color:#d6eadf;max-width:76ch;margin:10px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:0;margin:22px 0 0;border-top:1px solid #2c7466}
+.fig1{padding:10px 14px 12px 0;border-right:1px solid #2c7466}
+.fig1:last-child{border-right:0}
+.fig1 b{display:block;font:700 clamp(20px,2.4vw,26px)/1.1 "Inter Tight",Inter,sans-serif;color:var(--lime);white-space:nowrap}
+.fig1 span{font-size:13px;color:#bcd6cb}
+.fig1 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.work{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:0;background:var(--g)}
+.stage{position:relative;padding:0 0 0 max(4vw,16px)}
+.view{position:relative;height:min(72svh,680px);min-height:380px;border-radius:6px 6px 0 0;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#0d5f51,#033a31);touch-action:none}
+.view canvas{display:block;width:100%;height:100%}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;transform:translate(-50%,-50%);background:#fff;color:#073b31;font:600 13px/1 Inter,sans-serif;padding:4px 6px;border-radius:4px;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
+.lb.up{transform:translate(-50%,-140%)}
+.lb.sel{background:var(--coral);color:#1b0a06}
+.lb.tag{background:transparent;color:#bfe0d3;box-shadow:none;font-weight:500;pointer-events:none}
+.msg{position:absolute;inset:0;display:grid;place-items:center;color:#d6eadf;font-size:15px}
+.key{position:absolute;left:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 12px;max-width:calc(100% - 20px);background:rgba(3,40,33,.82);border-radius:6px;padding:7px 10px;color:#e6f5c8;font-size:13px;pointer-events:none}
+.key span{white-space:nowrap}
+.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.key i.gh{background:transparent;border:1px dashed #fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:12px 0 18px;color:#d6eadf;font-size:14px}
+.chips,.views{display:flex;flex-wrap:wrap;gap:6px}
+.chip,.vb{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid #3f8b7c;background:transparent;color:#e6f5c8;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--lime);color:#073b31;border-color:var(--lime)}
+.vb{border-radius:6px}
+.chip:focus-visible,.vb:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.cut{display:flex;align-items:center;gap:10px;flex:1 1 260px}
+.cut input{flex:1;accent-color:var(--coral);height:28px}
+.cut output{min-width:7.5em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.side{background:var(--bg);margin:0 max(4vw,16px) 0 18px;border-radius:6px 6px 0 0;display:flex;flex-direction:column;max-height:calc(min(72svh,680px) + 70px)}
+.side h2{font-size:20px;padding:16px 16px 4px}
+.side p.hint{margin:0;padding:0 16px 10px;color:var(--mute);font-size:14px}
+.tw{overflow:auto;flex:1;border-top:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:var(--bg);text-align:left;font-weight:600;color:var(--mute);padding:8px 10px;border-bottom:1px solid var(--rule);font-size:13px}
+td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.v{text-align:right;font:700 15px "Inter Tight",Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+td small{display:block;color:var(--mute);font-size:13px;line-height:1.4;margin-top:2px}
+td .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:0}
+td em{font-style:normal;font-weight:600;font-size:12px;color:var(--mute);margin-left:6px;white-space:nowrap}
+tr.gh td{background:var(--row);font-weight:600;font-size:13px;color:var(--mute);padding:6px 10px}
+tr.d{cursor:pointer}
+tr.d:hover td{background:var(--row)}
+tr.d.sel td{background:color-mix(in srgb,var(--coral) 22%,var(--bg))}
+tr.d.off{opacity:.45}
+.notes{padding:clamp(24px,3vw,40px) max(4vw,16px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 40px;max-width:1240px}
+.notes h2{font-size:22px;margin-bottom:6px}
+.notes p{margin:0 0 10px;max-width:68ch}
+.foot{padding:0 max(4vw,16px) 28px;color:var(--mute);font-size:13px}
+@media(max-width:980px){.work{grid-template-columns:minmax(0,1fr)}.stage{padding:0 max(4vw,16px)}.side{margin:0;border-radius:0;max-height:none}.tw{overflow:visible}th{position:static}}
+@media(max-width:600px){.view{height:62svh;min-height:340px}.fig1{padding-right:8px}td,th{padding:7px 6px}.key{font-size:12px;gap:2px 10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>The tilted −X wall is back, 3 mm wider on the left, 7 mm longer and 5 mm lower</h1>
+  <p class="lede">WirelessChargerOrganizer_wall1.2mm.stl, rebuilt from the tilted backup and measured from the mesh. Each change has its own colour on the model: <b style="color:var(--c1)">amber</b> the tilted strip of the −X wall, <b style="color:var(--c2)">blue</b> the 3 mm added to the left side, <b style="color:var(--c3)">violet</b> the 7 mm added to the length, <b style="color:var(--c4)">pink</b> the tops that came down. The white outline is the part you printed. Every wall is still 1.20 mm and the floor 2.50 mm, with the lettering filled. The FDM print check passes with no warnings.</p>
+  <div class="figs">
+    <div class="fig1"><b>71 × 133.13 × 63</b><span>Overall, X × Y × Z; was 65 × 126.13 × 68</span></div>
+    <div class="fig1"><b>+3.00</b><span><i style="background:var(--c2)"></i>Left side (−X)</span></div>
+    <div class="fig1"><b>+7.00</b><span><i style="background:var(--c3)"></i>Length, rear pockets</span></div>
+    <div class="fig1"><b>−5.00</b><span><i style="background:var(--c4)"></i>Height, 68 → 63</span></div>
+    <div class="fig1"><b>3.00</b><span><i style="background:var(--c1)"></i>Tilted strip, reach at the front</span></div>
+    <div class="fig1"><b>52.0 cm³</b><span>Volume, was 49.8</span></div>
+  </div>
+</header>
+<main class="work">
+  <section class="stage">
+    <div class="view" id="view"><div class="labels" id="labels"></div>
+      <div class="key" id="key"><span><i style="background:var(--c1)"></i>Tilted strip</span><span><i style="background:var(--c2)"></i>+3 mm left side</span><span><i style="background:var(--c3)"></i>+7 mm length</span><span><i style="background:var(--c4)"></i>Tops lowered</span><span><i class="gh"></i>Printed part</span></div>
+      <div class="msg" id="msg">Loading model…</div></div>
+    <div class="bar">
+      <div class="chips" id="chips"></div>
+      <div class="chips" id="toggles"><button class="chip" data-t="chg" aria-pressed="true">Change colours</button><button class="chip" data-t="ghost" aria-pressed="true">Printed part outline</button></div>
+      <div class="views" id="views"></div>
+      <label class="cut" for="cut">Cut at height <input id="cut" type="range" min="1" max="63" step="0.5" value="63"><output id="cutv">off</output></label>
+    </div>
+  </section>
+  <aside class="side">
+    <h2>Every dimension, in mm</h2>
+    <p class="hint">Click a row or a label to highlight it in coral. Drag to turn, scroll or pinch to zoom, right-drag to pan.</p>
+    <div class="tw"><table><thead><tr><th>Feature</th><th style="text-align:right">mm</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </aside>
+</main>
+<section class="notes">
+  <div>
+    <h2>Axes and orientation</h2>
+    <p>Units are mm, as stored in the STL. +Z is up and the underside sits on Z = 0. X runs 0–68 at the floor, out to −3.0 where the tilted strip leans; Y runs 0–133.13. "Front" means −Y: the low end with the sloped wall and the cable recess. The +X side, the front face and the underside stay where they were on the printed part, so its outline lines up with them.</p>
+    <p>The top edge of the side walls climbs from about 25.9 at the front, at 27° up to the cross divider (48.5), then at 10.6° to 62.9 by y ≈ 123, and runs level to the rear wall (63.0). It was 30° and 12°, up to 51.5 and 68.0.</p>
+  </div>
+  <div>
+    <h2>How this version was made</h2>
+    <p>modify_organizer.py starts from the tilted backup, whose walls were already 1.20 mm, and fills its floor lettering as on the printed part. <b>Left side:</b> everything left of x = 10 moves 3 mm out (every face crossing there runs along X, so the band added at x 7–10 is exact). <b>Length:</b> the same at y = 124.5, just in front of the rear wall where the tops are already level, so the rear pockets get the 7 mm.</p>
+    <p><b>Height:</b> no 5 mm slab could be taken out, because the tops slope at every height above the front wall and the front wall leans at every height below it. Instead, everything above z = 26 is scaled to 88.1% in Z. The front wall and cable recess stay as printed: lowering the front wall 5 mm would have cut into the recess roof at 21.5. Wall thicknesses don't change, and the tilted strip keeps its reach, leaning about 7° instead of 6°.</p>
+  </div>
+</section>
+<p class="foot">Use the cut slider to slice the part horizontally: the cut faces show in dark coral, so the wall thicknesses read directly at any height. Both backups stay beside the STL: WirelessChargerOrganizer_wall1.2mm.printed-backup.stl (the part you printed) and .tilted-backup.stl.</p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const GROUPS=[['chg','What changed'],['size','Overall size'],['walls','Walls and floor'],['div','Dividers'],['pock','Pockets and recess']];
+const ON={chg:true,size:true,walls:false,div:false,pock:false};
+const CC=['','--c1','--c2','--c3','--c4'];
+// hl: wall groups to colour (1 +X, 2 −X, 3 rear, 4 front, 5 cross divider, 6 lengthwise divider, 7 floor, 8 cable recess)
+// hc: change ids to colour (1 tilted strip, 2 added width, 3 added length, 4 lowered tops); c: the change a row belongs to
+const DIMS=[
+ {id:'c1',g:'chg',c:1,n:'Tilted strip, reach at the front',v:'3.00',a:[-3,0.45,25.63],b:[0,0.45,25.63],t:'Restored from the tilted backup. The top of the −X wall folds out from a line that climbs from the front corner to y ≈ 100; it reaches 3.0 past the wall at the front, 2.6 at the cross divider and nothing by y ≈ 100.',hc:[1]},
+ {id:'c2',g:'chg',c:2,n:'Left side extended',v:'+3.00',a:[7,-6,0],b:[10,-6,0],t:'A band of the part’s own cross-section added at x 7–10; everything left of it, the −X wall and its tilted strip included, moved 3 mm out. The +X side did not move.',hc:[2]},
+ {id:'c3',g:'chg',c:3,n:'Length extended',v:'+7.00',a:[-8,124.5,0],b:[-8,131.5,0],ext:[[[0,124.5,0],[-10,124.5,0]],[[0,131.5,0],[-10,131.5,0]]],t:'A band added at y 124.5–131.5, just in front of the rear wall where the tops are level: the rear pockets get the full 7 mm, the front pocket and charger area are unchanged.',hc:[3]},
+ {id:'c4',g:'chg',c:4,n:'Height reduced',v:'−5.00',a:[50,133.13,63],b:[50,133.13,68],t:'Top of the rear wall, 68 → 63. Everything above z 26 is scaled to 88.1% in Z, so the cross divider comes down 3.0 and the front wall not at all.',hc:[4]},
+ {id:'o1',g:'size',n:'Width over the tilted strip (X)',v:'71.00',a:[-3,-12,25.63],b:[68,-12,25.63],ext:[[[-3,0.45,25.63],[-3,-14,25.63]],[[68,0.5,25.6],[68,-14,25.6]]],t:'x −3 → 68, at the front top where the strip leans out most. Was 65.00 on the printed part.',hl:[2],hc:[1]},
+ {id:'o6',g:'size',n:'Width at the floor (X)',v:'68.00',a:[0,-16,0],b:[68,-16,0],ext:[[[0,-2,0],[0,-18,0]],[[68,-2,0],[68,-18,0]]],t:'x 0 → 68, wall to wall below the tilted strip. Was 65.00.',hl:[1,2],hc:[2]},
+ {id:'o2',g:'size',n:'Length (Y)',v:'133.13',a:[84,0,0],b:[84,133.13,0],ext:[[[70,0,0],[86,0,0]],[[70,133.13,0],[86,133.13,0]]],t:'Front face to rear face. Was 126.13.',hc:[3]},
+ {id:'o3',g:'size',n:'Height (Z)',v:'63.00',a:[68,149,0],b:[68,149,63],ext:[[[68,135,0],[68,151,0]],[[68,135,63],[68,151,63]]],t:'Underside to the top of the rear wall. Was 68.00.',hl:[3],hc:[4]},
+ {id:'o4',g:'size',n:'Front wall height',v:'≈ 25.9',a:[76,0.5,0],b:[76,0.5,25.86],ext:[[[68,0.5,25.86],[78,0.5,25.86]]],t:'Top edge at the front, unchanged: the height change starts just above it.',hl:[4]},
+ {id:'o5',g:'size',n:'Cross divider height',v:'48.47',a:[20,43,0],b:[20,43,48.47],ext:[],t:'From the underside; 45.97 above the floor. Was 51.51.',hl:[5]},
+ {id:'w1',g:'walls',n:'+X side wall',v:'1.20',a:[66.8,90,54],b:[68,90,54],t:'x 66.80 → 68.00, vertical, full length. Unchanged.',hl:[1]},
+ {id:'w2',g:'walls',n:'−X side wall',v:'1.20',a:[0,115,59],b:[1.2,115,59],t:'x 0 → 1.20, vertical below the tilted strip and along the rear. Moved out 3 mm.',hl:[2]},
+ {id:'w3',g:'walls',n:'Tilted strip of the −X wall',v:'1.20',a:[-0.885,62,44],b:[0.302,61.917,44.142],t:'Square to its face; 1.21 measured across in X. Leans out about 7° (6° on the backup: the height change steepens it a little but keeps its reach).',hl:[2],hc:[1]},
+ {id:'w4',g:'walls',n:'Rear wall (+Y)',v:'1.20',a:[50,131.93,65],b:[50,133.13,65],t:'y 131.93 → 133.13, vertical. Moved back 7 mm.',hl:[3]},
+ {id:'w5',g:'walls',n:'Front wall',v:'1.20',a:[50,4.864,10],b:[50,6.0035,10.3763],t:'Square to its outer face; the wall leans out 17.5°, so 1.26 measured horizontally. Unchanged.',hl:[4]},
+ {id:'w7',g:'walls',n:'Front wall behind the cable recess',v:'1.20',a:[25.5,6.711,10],b:[25.5,7.8557,10.3601],t:'The wall steps 1.65 into the front pocket here (x 17.8–33.2), so the recess keeps its depth. Unchanged.',hl:[8]},
+ {id:'w9',g:'walls',n:'Roof above the cable recess',v:'1.20',a:[25.5,3,20.27],b:[25.5,3,21.47],t:'z 20.27 → 21.47, where the stepped wall rejoins the front wall. Unchanged.',hl:[8]},
+ {id:'w8',g:'walls',n:'Floor',v:'2.50',a:[50,90,0],b:[50,90,2.5],t:'z 0 → 2.5 everywhere: the underside is flat, the backup’s lettering filled in.',hl:[7]},
+ {id:'d1',g:'div',n:'Cross divider',v:'1.20',a:[20,45.84,50.5],b:[20,47.04,50.5],t:'y 45.84 → 47.04; top now at z 48.47, was 51.51.',hl:[5]},
+ {id:'d2',g:'div',n:'Lengthwise divider',v:'1.20',a:[34.97,90,58.5],b:[36.17,90,58.5],t:'x 34.97 → 36.17, rear half only; now 7 mm longer, to the rear wall.',hl:[6]},
+ {id:'p1',g:'pock',n:'Front pocket width',v:'65.60',a:[1.2,28,2.6],b:[66.8,28,2.6],t:'At the floor, between the side walls. Was 62.60.',hl:[1,2],hc:[2]},
+ {id:'p2',g:'pock',n:'Front pocket depth at the floor',v:'37.24',a:[40,8.605,2.6],b:[40,45.84,2.6],t:'Grows upward as the front wall leans out; 35.51 behind the cable recess. Unchanged.',hl:[4,5]},
+ {id:'p3',g:'pock',n:'Rear-left pocket width',v:'33.77',a:[1.2,100,2.6],b:[34.97,100,2.6],t:'−X side. Was 30.77.',hl:[2,6],hc:[2]},
+ {id:'p4',g:'pock',n:'Rear-right pocket width',v:'30.63',a:[36.17,100,2.6],b:[66.8,100,2.6],t:'+X side. Unchanged.',hl:[1,6]},
+ {id:'p5',g:'pock',n:'Rear pockets length',v:'84.89',a:[50,47.04,2.6],b:[50,131.93,2.6],t:'Cross divider to rear wall. Was 77.89.',hl:[3,5],hc:[3]},
+ {id:'p6',g:'pock',n:'Cable recess width',v:'13.00',a:[19,-1.5,22.5],b:[32,-1.5,22.5],t:'x 19 → 32, cut into the outer face of the front wall. Unchanged.',hl:[8]},
+ {id:'p7',g:'pock',n:'Cable recess height',v:'20.27',a:[16,-3,0],b:[16,-3,20.27],ext:[[[19,8,0],[15,-3,0]],[[19,1.5,20.27],[15,-3,20.27]]],t:'From the underside; open at the bottom. Unchanged.',hl:[8]}
+];
+const $=s=>document.getElementById(s);
+const tb=$('tb'),labels=$('labels'),view=$('view');
+const sw=d=>d.c?`<span class="sw" style="background:var(${CC[d.c]})"></span>`:'';
+tb.innerHTML=GROUPS.map(([g,gn])=>`<tr class="gh"><td colspan="2">${gn}</td></tr>`+DIMS.filter(d=>d.g===g).map(d=>`<tr class="d" tabindex="0" data-id="${d.id}"><td>${sw(d)}${d.n}<small>${d.t}</small></td><td class="v">${d.v}</td></tr>`).join('')).join('');
+$('chips').innerHTML=GROUPS.map(([g,gn])=>`<button class="chip" data-g="${g}" aria-pressed="${ON[g]}">${gn}</button>`).join('');
+const VIEWS=[['iso','3D',[-1,-1.25,1.05]],['iso2','3D +X',[1.1,-1.1,1.0]],['top','Top',[0,-0.001,1]],['front','Front',[0,-1,0.12]],['left','−X side',[-1,0,0.12]],['right','+X side',[1,0,0.12]]];
+$('views').innerHTML=VIEWS.map(v=>`<button class="vb" data-v="${v[0]}">${v[1]}</button>`).join('');
+if(!window.THREE||!THREE.OrbitControls){$('msg').textContent='The 3D library did not load. The table still lists every dimension.';}
+else start();
+function start(){
+const T=THREE, V=(p)=>new T.Vector3(p[0],p[1],p[2]);
+const css=getComputedStyle(document.documentElement);
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.localClippingEnabled=true;
+view.prepend(renderer.domElement);
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,1,3000);
+camera.up.set(0,0,1);
+const C=new T.Vector3(33,66,28);
+camera.position.copy(C).add(new T.Vector3(-1,-1.25,1.05).normalize().multiplyScalar(310));
+const controls=new T.OrbitControls(camera,renderer.domElement);
+controls.target.copy(C);controls.enableDamping=true;controls.update();
+scene.add(new T.HemisphereLight(0xffffff,0x204a40,0.75));
+const sun=new T.DirectionalLight(0xffffff,0.75);sun.position.set(-0.4,0.6,1);camera.add(sun);scene.add(camera);
+const grid=new T.GridHelper(230,23,0x2f8473,0x1d6a5b);grid.rotation.x=Math.PI/2;grid.position.set(33,66,-0.05);scene.add(grid);
+const clip=new T.Plane(new T.Vector3(0,0,-1),200);
+const BASE=new T.Color(0xe6f0dc),HL=new T.Color(0xff6f59);
+const CHG=[null,...[1,2,3,4].map(k=>new T.Color(css.getPropertyValue(CC[k]).trim()||'#ffffff'))];
+const tmp=new T.Color();
+let geo,colors,fgrp,fchg,nf,ghostLines;
+const st={chg:true,ghost:true};
+const solid=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.8,metalness:0,clippingPlanes:[clip],side:T.FrontSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+const cap=new T.MeshBasicMaterial({color:0xb5432f,side:T.BackSide,clippingPlanes:[clip]});
+const edgeM=new T.LineBasicMaterial({color:0x0b3b32,transparent:true,opacity:.55,clippingPlanes:[clip]});
+const ghostM=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.6,clippingPlanes:[clip]});
+const dimGroups={};GROUPS.forEach(([g])=>{dimGroups[g]=new T.Group();scene.add(dimGroups[g]);});
+const lineM=()=>new T.LineBasicMaterial({color:0xffffff,depthTest:false,transparent:true});
+const coneG=new T.ConeGeometry(0.75,2.6,12);
+const items={};
+function seg(grp,m,p,q){const g=new T.BufferGeometry().setFromPoints([p,q]);const l=new T.Line(g,m);l.renderOrder=10;grp.add(l);}
+DIMS.forEach(d=>{
+  const grp=new T.Group(),m=lineM(),cm=new T.MeshBasicMaterial({color:0xffffff,depthTest:false,transparent:true});
+  const a=V(d.a),b=V(d.b),dir=b.clone().sub(a),len=dir.length();dir.normalize();
+  const short=len<10;
+  if(short)seg(grp,m,a.clone().addScaledVector(dir,-7),b.clone().addScaledVector(dir,7));else seg(grp,m,a,b);
+  [[a,short?dir:dir.clone().negate()],[b,short?dir.clone().negate():dir]].forEach(([tip,pd])=>{
+    const c=new T.Mesh(coneG,cm);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),pd);
+    c.position.copy(tip).addScaledVector(pd,-1.3);c.renderOrder=11;grp.add(c);});
+  (d.ext||[]).forEach(([p,q])=>seg(grp,new T.LineBasicMaterial({color:0xbfe0d3,transparent:true,opacity:.7,depthTest:false}),V(p),V(q)));
+  dimGroups[d.g].add(grp);
+  const el=document.createElement('div');el.className='lb'+(short?' up':'');el.textContent=d.v;el.dataset.id=d.id;labels.appendChild(el);
+  items[d.id]={d,grp,m,cm,el,mid:a.clone().add(b).multiplyScalar(.5)};
+});
+const tags=[['Front (−Y)',[33,-32,0]],['Rear (+Y)',[33,165,0]],['−X',[-20,66,0]],['+X',[98,66,0]]].map(([s,p])=>{const el=document.createElement('div');el.className='lb tag';el.textContent=s;labels.appendChild(el);return{el,mid:V(p)};});
+let sel=null;
+function paint(){
+  if(!colors)return;
+  const d=sel?items[sel].d:null,hl=d&&d.hl||[],hc=d&&d.hc||[];
+  for(let f=0;f<nf;f++){
+    let c=BASE;const k=fchg[f];
+    if(d&&(hl.includes(fgrp[f])||hc.includes(k)))c=HL;
+    else if(st.chg&&k){c=d?tmp.copy(CHG[k]).lerp(BASE,.55):CHG[k];}
+    for(let j=0;j<3;j++){colors[f*9+j*3]=c.r;colors[f*9+j*3+1]=c.g;colors[f*9+j*3+2]=c.b;}
+  }
+  geo.attributes.color.needsUpdate=true;
+}
+function select(id,scroll){
+  sel=sel===id?null:id;
+  for(const k in items){const it=items[k],on=k===sel;it.m.color.set(on?0xff6f59:0xffffff);it.cm.color.set(on?0xff6f59:0xffffff);it.el.classList.toggle('sel',on);}
+  document.querySelectorAll('tr.d').forEach(r=>r.classList.toggle('sel',r.dataset.id===sel));
+  if(sel&&!ON[items[sel].d.g]){ON[items[sel].d.g]=true;syncGroups();}
+  paint();
+  if(scroll&&sel&&innerWidth<=980)view.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});
+}
+function syncGroups(){
+  GROUPS.forEach(([g])=>{dimGroups[g].visible=ON[g];});
+  document.querySelectorAll('#chips .chip').forEach(b=>b.setAttribute('aria-pressed',ON[b.dataset.g]));
+  document.querySelectorAll('tr.d').forEach(r=>r.classList.toggle('off',!ON[items[r.dataset.id].d.g]));
+}
+syncGroups();
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;ON[b.dataset.g]=!ON[b.dataset.g];if(sel&&items[sel].d.g===b.dataset.g&&!ON[b.dataset.g])select(sel);syncGroups();});
+$('toggles').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const t=b.dataset.t;st[t]=!st[t];b.setAttribute('aria-pressed',st[t]);
+  if(t==='ghost'&&ghostLines)ghostLines.visible=st.ghost;if(t==='chg')paint();
+  const key=$('key');key.style.display=(st.chg||st.ghost)?'':'none';});
+tb.addEventListener('click',e=>{const r=e.target.closest('tr.d');if(r)select(r.dataset.id,true);});
+tb.addEventListener('keydown',e=>{const r=e.target.closest('tr.d');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(r.dataset.id,true);}});
+labels.addEventListener('click',e=>{const l=e.target.closest('.lb[data-id]');if(l){select(l.dataset.id);const r=tb.querySelector(`tr[data-id="${l.dataset.id}"]`);if(r&&innerWidth>980)r.scrollIntoView({block:'nearest'});}});
+$('views').addEventListener('click',e=>{const b=e.target.closest('.vb');if(!b)return;const v=VIEWS.find(x=>x[0]===b.dataset.v);const dist=camera.position.distanceTo(controls.target);controls.target.copy(C);camera.position.copy(C).add(V(v[2]).normalize().multiplyScalar(Math.max(dist,230)));controls.update();});
+const cut=$('cut'),cutv=$('cutv');
+cut.addEventListener('input',()=>{const h=+cut.value;clip.constant=h>=63?200:h;cutv.textContent=h>=63?'off':'Z = '+h.toFixed(1)+' mm';});
+function size(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+const ro=new ResizeObserver(size);ro.observe(view);size();
+const pv=new T.Vector3();
+function place(it,show){if(!show){it.el.style.display='none';return;}pv.copy(it.mid).project(camera);
+  if(pv.z>1){it.el.style.display='none';return;}it.el.style.display='';
+  it.el.style.left=((pv.x+1)/2*view.clientWidth).toFixed(1)+'px';it.el.style.top=((1-pv.y)/2*view.clientHeight).toFixed(1)+'px';}
+function loop(){controls.update();renderer.render(scene,camera);
+  for(const k in items)place(items[k],ON[items[k].d.g]);tags.forEach(t=>place(t,true));requestAnimationFrame(loop);}
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+function unpack(m,scale){const P=new Int16Array(b64(m.pos)),I=new Uint16Array(b64(m.idx)),pos=new Float32Array(m.nf*9);
+  for(let f=0;f<m.nf;f++)for(let k=0;k<3;k++){const v=I[f*3+k];for(let j=0;j<3;j++)pos[f*9+k*3+j]=P[v*3+j]*scale;}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));return g;}
+fetch('mesh.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{
+  nf=d.nf;fgrp=new Uint8Array(b64(d.grp));fchg=new Uint8Array(b64(d.chg));
+  geo=unpack(d,d.scale);colors=new Float32Array(nf*9);geo.setAttribute('color',new T.BufferAttribute(colors,3));geo.computeVertexNormals();
+  scene.add(new T.Mesh(geo,solid));scene.add(new T.Mesh(geo,cap));
+  scene.add(new T.LineSegments(new T.EdgesGeometry(geo,28),edgeM));
+  ghostLines=new T.LineSegments(new T.EdgesGeometry(unpack(d.ghost,d.scale),28),ghostM);ghostLines.renderOrder=5;ghostLines.visible=st.ghost;scene.add(ghostLines);
+  paint();$('msg').remove();
+}).catch(()=>{$('msg').textContent='The model file did not load. The table still lists every dimension.';});
+loop();
+}
+}
+</script>
+</body>
+</html>

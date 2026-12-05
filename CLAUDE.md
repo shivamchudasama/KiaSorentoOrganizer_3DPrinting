@@ -10,7 +10,7 @@ Do not ask on turns that change nothing here (questions, inspection, small edits
 
 ## Repository nature
 
-A 3D-printable organizer for the centre armrest bin of the **Kia Sorento 2026, India spec** (4th gen MQ4 facelift, right-hand drive). Several alternative designs live side by side, one folder each. Parametric CAD in build123d, run with the text-to-cad `cad` tool (`cad run src/<design>/<script>.py`; checks via `cad model inspect|interference|dfm|snapshot`). No other build system, no tests. Do not invent build/lint/test commands.
+A 3D-printable organizer for the centre armrest bin of the **Kia Sorento 2026, India spec** (4th gen MQ4 facelift, right-hand drive). Several alternative designs live side by side, one folder each. Parametric CAD in build123d, run with the text-to-cad `cad` tool (`cad run src/<design>/<script>.py`; checks via `cad model inspect|interference|dfm|snapshot`). No other build system, no tests. Do not invent build/lint/test commands. One exception: `WirelessCharger/` is a separate part with no CAD source, only meshes, edited by Python scripts (see Layout).
 
 The bin's interior dimensions are **not published anywhere**. They come from five iPhone scans of the bin made on 2026-11-29:
 
@@ -57,6 +57,15 @@ One folder per design under `src/`, numbered `concept_<n>_<name>` as successive 
   - Both meshes smooth the rounded rim edge into the walls: do not use their widths above ≈ 170 mm (the 11 mm mesh reads up to 13 mm too wide there).
 - `docs/references/Concept_Design_*.png` — blueprints for concepts 2 and 3, numbered to match their concept (there is no `Concept_Design_1.png`); their printed numbers are illustrative, not dimensions.
 - `docs/references/Sorento_Arm_Rest_*.jpg` — aftermarket listing photos concept 1 (drop-in tray) is modelled after.
+- `WirelessCharger/` — a separate part: a wireless-charger organizer for the bin, mesh only, edited with trimesh and manifold3d (`python <script>.py`, not `cad run`). Frame: mm, +Z up, underside on Z = 0; −Y = front (sloped front wall, cable recess), −X = the side with the tilted wall strip, which faces the wider gap in the bin. It is 71 × 133.13 × 63: X 0–68 at the floor, out to −3 at the tilted strip. Walls 1.2 mm, floor 2.5 mm.
+  - `WirelessChargerOrganizer_wall1.2mm.stl` — the current part, written by `modify_organizer.py`; regenerate it rather than editing it.
+  - `modify_organizer.py` — builds it from the tilted backup. It fills the floor lettering, then makes three changes, each a setting at the top: +3 mm on the −X side (`LEFT`), +7 mm just in front of the rear wall (`LONG`), and −5 mm height by scaling Z above z 26, so the front wall and cable recess keep their height (`LOW`). The widening and lengthening move every vertex beyond a plane, and refuse a plane that a face crosses at an angle.
+  - Backups, the only sources (there is no CAD):
+    - `.printed-backup.stl` — the part as printed, with a vertical −X wall, 65 × 126.13 × 68.
+    - `.tilted-backup.stl` — 1.2 mm walls and the tilted strip, lettering still in the floor.
+    - `.branded-backup.stl` — a vertical wall, with the lettering.
+  - `thin_walls.py` — the earlier wall-thinning step (reads the printed backup).
+  - `dimension_viewer/` — `index.html` and `mesh.json`, published as the artifact "Charger Organizer Dimensions". Each change is coloured, and the printed part is drawn as an outline. `make_mesh_json.py` writes `mesh.json` and prints the measurements behind the table. After changing the STL: rerun it, update the `DIMS` table in `index.html` by hand, and republish both files.
 - `tmp/` — git-ignored scratch: check scripts and snapshots. `tmp/fit_check.py` (`cad run tmp/fit_check.py c1 c2 c3`) seats each design's parts in the scanned bin and prints their overlap with its walls.
 
 ## Git
