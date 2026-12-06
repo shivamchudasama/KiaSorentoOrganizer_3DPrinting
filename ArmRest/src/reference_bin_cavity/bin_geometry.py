@@ -558,6 +558,83 @@ class DraftedBox:
         return DraftedBox(xf + dx, xr + dx, yl + dy, yr + dy, self.z_ref + dz, self.tans, self.radius)
 
 
+class FittedTub:
+    """A tub that follows the scanned cavity `clearance` inside it from bin height z_lo to z_hi,
+    instead of a rectangle with a draft per wall (DraftedBox): its plan tapers like the bin's
+    (the side walls splay out toward the front, ~4.5 mm a side over the bin's length) and each
+    wall leans as the bin's does at each height (the side walls upright below ~50 mm, then ~3 deg).
+
+    Each section is the table's row at that height, `clearance` in, and no larger than any row
+    above it up to RIM_Z (the side walls narrow 0.35 mm from the felt to 45 mm), so the tub goes
+    in from above. The slotted strips are left out: keep clear of them separately.
+
+    Heights are the part's (z = 0 at its underside, bin height z_lo); the plan is the bin's frame.
+    Beyond 0 and z_hi it carries on at its end rows' lean.
+    """
+
+    def __init__(self, z_lo, z_hi, clearance, radius, mirror=False):
+        rows = [row_at(z_lo)] + [r for r in SECTIONS if z_lo < r[0] < z_hi] + [row_at(z_hi)]
+        self.rows = []
+        for r in rows:
+            above = [r] + [s for s in SECTIONS if s[0] > r[0]]
+            inner = (max, min, max, max, min, min)        # rear, front, left x2, right x2: the innermost
+            self.rows.append((r[0] - z_lo,) + tuple(f(s[i + 1] for s in above) for i, f in enumerate(inner)))
+        self.clearance, self.radius, self.mirror = clearance, radius, mirror
+        self.height = z_hi - z_lo
+
+    def row(self, z):
+        """The (clamped) table row at part height z, linear between rows, extrapolated past the ends."""
+        rows = self.rows
+        i = 0 if z <= rows[0][0] else len(rows) - 2 if z >= rows[-1][0] else \
+            next(k for k in range(len(rows) - 1) if z <= rows[k + 1][0])
+        a, b = rows[i], rows[i + 1]
+        t = (z - a[0]) / (b[0] - a[0])
+        return (z,) + tuple(p + (q - p) * t for p, q in zip(a[1:], b[1:]))
+
+    def points(self, z, inset=0.0):
+        """Plan corners at part height z, every wall moved in by `inset` more."""
+        return section_points(self.row(z), -(self.clearance + inset), self.mirror)
+
+    def walls(self, z, inset=0.0):
+        """(x_front, x_rear, left(x), right(x)) at part height z, walls moved in by `inset`."""
+        # unmirrored corners: rear-left, front-left, front-right, rear-right
+        (xr, yl0), (xf, yl1), (_, yr1), (_, yr0) = section_points(self.row(z), -(self.clearance + inset))
+
+        def line(y0, y1, s=1.0):
+            return lambda x: s * (y0 + (y1 - y0) * (x - xr) / (xf - xr))
+        if self.mirror:
+            return xf, xr, line(yr0, yr1, -1.0), line(yl0, yl1, -1.0)
+        return xf, xr, line(yl0, yl1), line(yr0, yr1)
+
+    def section(self, z, inset=0.0, at=None):
+        """The outline at part height z, moved in by `inset`; placed at height `at` (default z)."""
+        z_at = z if at is None else at
+        # counter-clockwise (section_points runs clockwise): a loft of clockwise faces is a valid
+        # solid, but cutting it from another left inside-out pieces
+        pts = [(x, y, z_at) for x, y in reversed(self.points(z, inset))]
+        return bd.Face(bd.FilletPolyline(*pts, radius=max(self.radius - inset, 0.5), close=True))
+
+    def sections(self, z0, z1, inset=0.0):
+        """The outlines at z0, at each row strictly between, and at z1: loft them ruled."""
+        zs = [z0] + [r[0] for r in self.rows if z0 + 1e-6 < r[0] < z1 - 1e-6] + [z1]
+        return [self.section(z, inset) for z in zs]
+
+    def loft(self, z0, z1, inset=0.0):
+        return bd.loft(self.sections(z0, z1, inset), ruled=True)
+
+    def max_lean(self, z0, z1):
+        """The steepest any wall leans out (mm per mm of height) between part heights z0 and z1."""
+        zs = [z0] + [r[0] for r in self.rows if z0 < r[0] < z1] + [z1]
+        lean = 0.0
+        for a, b in zip(zs, zs[1:]):
+            fa, ra, la, ria = self.walls(a)
+            fb, rb, lb, rib = self.walls(b)
+            lean = max(lean, (fa - fb) / (b - a), (rb - ra) / (b - a))
+            for x in (fa, ra):
+                lean = max(lean, (la(x) - lb(x)) / (b - a), (rib(x) - ria(x)) / (b - a))
+        return lean
+
+
 def fit_box(z_lo, z_hi, tans, clearance, mirror=False, step=1.0):
     """The largest drafted box that stays `clearance` inside every wall of the bin from bin
     height z_lo to z_hi. Returns its outline (x_front, x_rear, y_left, y_right) at z_hi.

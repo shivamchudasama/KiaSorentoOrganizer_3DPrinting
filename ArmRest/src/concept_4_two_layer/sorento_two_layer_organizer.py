@@ -4,10 +4,13 @@ the lower layer so far.
 
 The lower tray stands on the bin's felt floor, full length, well under the slotted strips;
 the upper layer, a half-length tray along the rear half, would hang from the strips' tabs over
-it, like the factory sliding tray (not modelled yet). The tray is a tub whose walls lean like
-the bin's (front 5 deg, rear 17 deg, sides 2 deg), the largest one that stays `fit_clearance`
-inside the scanned cavity (`src/reference_bin_cavity/`, `docs/measurements.md` sections 5 and
-11) from the felt to its top; its bottom edge is chamfered (`bottom_chamfer` high, no wall
+it, like the factory sliding tray (not modelled yet). The tray is a tub that follows the scanned
+cavity (`src/reference_bin_cavity/`, `docs/measurements.md` sections 5 and 11) `fit_clearance`
+inside it from the felt to its top (`bg.FittedTub`): its plan tapers like the bin's, wider toward
+the front, and its walls lean as the bin's do at each height. Standing on the felt with nothing
+else to locate it, it has to fill the bin all round; a rectangular drafted tub (as c1-c3), sized
+to the bin's narrow rear end, stood 6-8 mm off each side wall at the front end. Its bottom edge
+is chamfered (`bottom_chamfer` high, no wall
 facing the plate at under 45 deg) to clear the floor fillet under the felt. `tray_height` (bin height of its top) leaves `TOP_TRAY_ROOM` under the strips' fins
 (Z 176.5) for the upper tray; the upper tray's depth is not decided yet.
 
@@ -40,6 +43,7 @@ Process: FDM, PETG.
 Check: cad model dfm "$ID" --process printing --technology fdm --build-volume 256x256x256
 """
 
+import functools
 import math
 import sys
 from pathlib import Path
@@ -55,9 +59,6 @@ import bin_geometry as bg  # noqa: E402
 TRAY_HEIGHT = model.param("tray_height", 120.0, min=40, max=170, unit="mm")
 Z_BASE = model.param("z_base", 0.0, min=0, max=5, unit="mm")      # underside over the felt's mean
 FIT_CLEARANCE = model.param("fit_clearance", 1.5, min=0.5, max=4, unit="mm")
-FRONT_DRAFT = model.param("front_draft", 5.0, min=0, max=10, unit="deg")
-REAR_DRAFT = model.param("rear_draft", 17.0, min=0, max=25, unit="deg")
-SIDE_DRAFT = model.param("side_draft", 2.0, min=0, max=6, unit="deg")
 WALL_THICKNESS = model.param("wall_thickness", 2.0, min=1.2, max=4, unit="mm")
 FLOOR_THICKNESS = model.param("floor_thickness", 2.0, min=1.2, max=5, unit="mm")
 OUTER_CORNER_RADIUS = model.param("outer_corner_radius", 8.0, min=4, max=20, unit="mm")
@@ -66,7 +67,7 @@ BED_SIZE = model.param("bed_size", 256.0, min=200, max=400, unit="mm")
 
 # Layout
 LONG_BAY_ON_RIGHT = model.param("long_bay_on_right", 1, min=0, max=1)
-LONG_BAY_WIDTH = model.param("long_bay_width", 55.0, min=30, max=100, unit="mm")
+LONG_BAY_WIDTH = model.param("long_bay_width", 60.0, min=30, max=100, unit="mm")
 FRONT_BAY_LENGTH = model.param("front_bay_length", 86.0, min=40, max=140, unit="mm")  # cross divider (and handle) under the centre of mass
 FRONT_SPLIT = model.param("front_split", 0.5, min=0.2, max=0.8)
 DIVIDER_THICKNESS = model.param("divider_thickness", 2.0, min=1.2, max=4, unit="mm")
@@ -104,30 +105,40 @@ BIG = 400.0
 Z_TOP = Z_BASE + TRAY_HEIGHT                         # bin height of the tray's top
 TOP_TRAY_ROOM = bg.STRIP_FIN_Z - Z_TOP               # under the strips, for the upper tray
 assert Z_TOP < bg.STRIP_FIN_Z - 10, f"the tray's top ({Z_TOP}) is within 10 mm of the strips"
-TANS = tuple(math.tan(math.radians(a)) for a in (FRONT_DRAFT, REAR_DRAFT, SIDE_DRAFT, SIDE_DRAFT))
-# the tub: the largest drafted box fit_clearance inside the bin from its underside to its top
-TUB = bg.DraftedBox(*bg.fit_box(Z_BASE, Z_TOP, TANS, FIT_CLEARANCE),
-                    z_ref=TRAY_HEIGHT, tans=TANS, radius=OUTER_CORNER_RADIUS)
+# the tub: the bin's cavity fit_clearance in, from its underside to its top (tray heights)
+TUB = bg.FittedTub(Z_BASE, Z_TOP, FIT_CLEARANCE, OUTER_CORNER_RADIUS)
 Z_DIV = TRAY_HEIGHT - DIVIDER_DROP                   # divider tops
 SIDE = 1.0 if LONG_BAY_ON_RIGHT else -1.0            # the long bay's side
 
 
-def inner_box(z):
-    """(x_front, x_rear, y_left, y_right) of the tray's inside at height z."""
-    return TUB.bounds(z, WALL_THICKNESS)
+def inner_walls(z):
+    """(x_front, x_rear, left(x), right(x)) of the tray's inside at height z."""
+    return TUB.walls(z, WALL_THICKNESS)
 
 
 def cavity(z0, z1):
-    return TUB.loft(z0, z1, WALL_THICKNESS)
+    """The tray's inside between heights z0 and z1, cut from one loft over its whole height: the
+    tub's walls are several loft bands, and two lofts ending at different heights do not share
+    their faces exactly (the bays' pockets and the cut over the dividers overlap 1 mm), which
+    leaves the cuts in inside-out pieces."""
+    return inner_solid() & box_between((-BIG, BIG), (-BIG, BIG), (z0, z1))
 
 
-# Layout at floor level (the dividers stand vertical; the walls lean out above them)
-X_FRONT_IN, X_REAR_IN, Y_LEFT_IN, Y_RIGHT_IN = inner_box(FLOOR_THICKNESS)
+@functools.cache
+def inner_solid():
+    return TUB.loft(FLOOR_THICKNESS, TRAY_HEIGHT + 2, WALL_THICKNESS)
+
+
+# Layout at floor level (the dividers stand vertical; the walls lean out above them). The side
+# walls splay out toward the front, so the bays along them widen forward: widths are taken
+# across the cross divider's X
+T2 = DIVIDER_THICKNESS / 2
+X_FRONT_IN, X_REAR_IN, LEFT_IN, RIGHT_IN = inner_walls(FLOOR_THICKNESS)
+X_DIV2 = X_FRONT_IN + FRONT_BAY_LENGTH + T2                     # cross divider
+Y_LEFT_IN, Y_RIGHT_IN = LEFT_IN(X_DIV2), RIGHT_IN(X_DIV2)
 Y_LONG_WALL = Y_RIGHT_IN if SIDE > 0 else Y_LEFT_IN
 Y_OTHER_WALL = Y_LEFT_IN if SIDE > 0 else Y_RIGHT_IN
-T2 = DIVIDER_THICKNESS / 2
 Y_DIV1 = Y_LONG_WALL - SIDE * (LONG_BAY_WIDTH + T2)             # long divider
-X_DIV2 = X_FRONT_IN + FRONT_BAY_LENGTH + T2                     # cross divider
 SPLIT_SPAN = abs(Y_OTHER_WALL - Y_DIV1) - T2                    # front bays' width together
 Y_DIV3 = Y_DIV1 - SIDE * (T2 + FRONT_SPLIT * (SPLIT_SPAN - DIVIDER_THICKNESS) + T2)   # front split
 assert X_REAR_IN - (X_DIV2 + T2) >= 30, "the rear bay is under 30 mm long at the floor"
@@ -220,10 +231,9 @@ def tray_body():
     of it (cut rather than shell + dividers: that fuse fails on their shared faces); the rim
     rounded. The divider tops stay square: OCCT rounds only 4 of their 20 edges, at 0.8 or 0.5."""
     # the chamfer: the outline at the plate inset so that the steepest-leaning wall (the rear,
-    # 17 deg) rises from it at just over 45 deg; the others rise steeper
-    inset = BOTTOM_CHAMFER * (0.98 - max(TANS))
-    outer = bd.loft([TUB.section(0.0, inset), TUB.section(BOTTOM_CHAMFER), TUB.section(TRAY_HEIGHT)],
-                    ruled=True)
+    # 16 deg) rises from it at just over 45 deg; the others rise steeper
+    inset = BOTTOM_CHAMFER * (0.98 - TUB.max_lean(0.0, BOTTOM_CHAMFER))
+    outer = bd.loft([TUB.section(0.0, inset)] + TUB.sections(BOTTOM_CHAMFER, TRAY_HEIGHT), ruled=True)
     body = outer - cavity(Z_DIV, TRAY_HEIGHT + 2) - [pocket(n) for n in BAYS]
     body = one_solid(body, "tray body")
     return bg.fillet_top(body, TRAY_HEIGHT, min(RIM_FILLET, 0.45 * WALL_THICKNESS))
@@ -350,8 +360,8 @@ def lower_tray():
           f"{Z_TOP:.1f}, {TOP_TRAY_ROOM:.1f} mm under the strips' fins for the upper tray")
     for name, (xr, yr) in BAYS.items():
         x0, x1 = max(xr[0], X_FRONT_IN), min(xr[1], X_REAR_IN)
-        y0, y1 = max(yr[0], Y_LEFT_IN), min(yr[1], Y_RIGHT_IN)
-        print(f"  {name}: {x1 - x0:.0f} x {y1 - y0:.0f} mm at the floor")
+        widths = [min(yr[1], RIGHT_IN(x)) - max(yr[0], LEFT_IN(x)) for x in (x1, x0)]
+        print(f"  {name}: {x1 - x0:.0f} long x {widths[0]:.0f}-{widths[1]:.0f} wide (rear-front end) at the floor")
     cm = body.center(bd.CenterOf.MASS)
     print(f"  handle: pivot at X {X_DIV2:.1f}, Y {HANDLE_Y:.1f}, Z {Z_PIVOT:.1f}; the tray's centre of mass "
           f"at X {cm.X:.1f}, Y {cm.Y:.1f}, Z {cm.Z:.1f} (off by {X_DIV2 - cm.X:+.1f}, {HANDLE_Y - cm.Y:+.1f})")
