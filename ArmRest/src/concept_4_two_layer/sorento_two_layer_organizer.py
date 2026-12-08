@@ -94,6 +94,7 @@ POST_UNDER_BORE = 3.0
 FOLDED_BELOW_RIM = 3.0
 REST_GAP = 0.2                              # folded grip above the floors of its notches
 SWEEP_CLEAR = 1.0                           # divider notches past the handle's sweep
+SNAP_CLEAR = 1.5                            # leg notches past a leg spread to snap its pin in
 STEEP = 1.05                                # post undersides: drop per mm across (just over 45 deg)
 HANDLE_COLOR = "#4B5563"
 
@@ -161,6 +162,9 @@ TIP_SWEEP = max(-(x * math.sin(math.radians(a)) + z * math.cos(math.radians(a)))
                 for a in range(181) for x, z in ((-HANDLE_TIP, -AXIS_UP), (-HANDLE_TIP, HANDLE_D - AXIS_UP)))
 Z_NOTCH = Z_PIVOT - TIP_SWEEP - SWEEP_CLEAR         # the cross divider's top under each leg
 U_SWEEP = math.hypot(HANDLE_TIP, HANDLE_D - AXIS_UP) + SWEEP_CLEAR   # the tip's reach along the car
+# snapping in, each leg spreads outward by the pin's length at the pin, more at its tip
+SNAP_SPREAD = PIN_L * (HANDLE_HEIGHT + HANDLE_TIP) / HANDLE_HEIGHT
+Y_LEG_NOTCH = HANDLE_WIDTH / 2 + SNAP_SPREAD + SNAP_CLEAR        # leg notches' outer end, from HANDLE_Y
 # the grip's sweep where it passes the divider tops, and where it lies folded
 # (the grip's inside, less the U's inner corner radius: the corners reach in over the dividers)
 U_GRIP_IN = math.sqrt((HANDLE_HEIGHT - HANDLE_T - HANDLE_ARCH_R[1]) ** 2 - (Z_DIV - Z_PIVOT) ** 2) - 0.5
@@ -262,10 +266,11 @@ def handle_span(r0, r1):
 
 
 def handle_notches():
-    """Under each leg, the cross divider down past the leg tip's sweep; under the folded grip,
-    each way, the dividers along the car down to the grip's rest (their floors stop it)."""
+    """Under each leg, the cross divider down past the leg tip's sweep, and out past the leg
+    spread to snap its pin into the post; under the folded grip, each way, the dividers along the
+    car down to the grip's rest (their floors stop it)."""
     top = (None, TRAY_HEIGHT + 1)
-    cuts = [u_box((-U_SWEEP, U_SWEEP), yr, (Z_NOTCH, top[1])) for yr in handle_span(POST_OUT + 0.2, HANDLE_WIDTH / 2 + 1)]
+    cuts = [u_box((-U_SWEEP, U_SWEEP), yr, (Z_NOTCH, top[1])) for yr in handle_span(POST_OUT + 0.2, Y_LEG_NOTCH)]
     grip_y = (HANDLE_Y - HANDLE_WIDTH / 2 - 1, HANDLE_Y + HANDLE_WIDTH / 2 + 1)
     for s in (1, -1):
         ur = tuple(sorted((s * U_GRIP_IN, s * U_GRIP_OUT)))
